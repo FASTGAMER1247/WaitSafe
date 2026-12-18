@@ -20,6 +20,7 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:waitsafe_client/src/protocol/greetings/greeting.dart'
     as _izlh3qnw;
 import 'package:waitsafe_client/src/protocol/journey.dart' as _ictmastg;
+import 'package:waitsafe_client/src/protocol/location_ping.dart' as _itd9arpx;
 import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'protocol.dart' as _il2as5qe;
 
@@ -393,6 +394,35 @@ class EndpointContact extends _isc.EndpointRef {
   );
 }
 
+/// Manual emergency share endpoint (F3).
+/// {@category Endpoint}
+class EndpointEmergency extends _isc.EndpointRef {
+  EndpointEmergency(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'emergency';
+
+  /// Triggers an immediate `manual` emergency alert.
+  ///
+  /// - If the user has an active journey, alerts that journey's selected
+  ///   trusted contacts and records an idempotent [AlertEvent] (rate-limited
+  ///   to 30-second buckets to avoid double-tap spam).
+  /// - Otherwise, alerts all of the user's saved trusted contacts.
+  _ida.Future<bool> trigger({
+    double? lat,
+    double? lng,
+    double? accuracyMeters,
+  }) => caller.callServerEndpoint<bool>(
+    'emergency',
+    'trigger',
+    {
+      'lat': lat,
+      'lng': lng,
+      'accuracyMeters': accuracyMeters,
+    },
+  );
+}
+
 /// Server-side journey lifecycle endpoint (F1).
 /// {@category Endpoint}
 class EndpointJourney extends _isc.EndpointRef {
@@ -461,6 +491,32 @@ class EndpointJourney extends _isc.EndpointRef {
         'getActive',
         {},
       );
+}
+
+/// Foreground location ping endpoint (F3).
+/// {@category Endpoint}
+class EndpointLocation extends _isc.EndpointRef {
+  EndpointLocation(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'location';
+
+  /// Stores a foreground [LocationPing] in UTC for the user's active journey.
+  _ida.Future<_itd9arpx.LocationPing> ping(
+    double lat,
+    double lng, {
+    double? accuracyMeters,
+    int? journeyId,
+  }) => caller.callServerEndpoint<_itd9arpx.LocationPing>(
+    'location',
+    'ping',
+    {
+      'lat': lat,
+      'lng': lng,
+      'accuracyMeters': accuracyMeters,
+      'journeyId': journeyId,
+    },
+  );
 }
 
 /// {@category Endpoint}
@@ -546,7 +602,11 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointContact contact = EndpointContact(this);
 
+  late final EndpointEmergency emergency = EndpointEmergency(this);
+
   late final EndpointJourney journey = EndpointJourney(this);
+
+  late final EndpointLocation location = EndpointLocation(this);
 
   late final EndpointPing ping = EndpointPing(this);
 
@@ -559,7 +619,9 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'contact': contact,
+    'emergency': emergency,
     'journey': journey,
+    'location': location,
     'ping': ping,
     'greeting': greeting,
   };

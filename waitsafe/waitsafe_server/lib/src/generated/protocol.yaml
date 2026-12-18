@@ -17,6 +17,8 @@ contact:
   - add:
   - list:
   - remove:
+emergency:
+  - trigger:
 journey:
   - create:
   - start:
@@ -24,6 +26,8 @@ journey:
   - arrive:
   - cancel:
   - getActive:
+location:
+  - ping:
 ping:
   - ping:
   - scheduleFutureCallTest:

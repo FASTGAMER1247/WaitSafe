@@ -25,6 +25,7 @@ import 'package:waitsafe_server/src/generated/future_calls_generated_models/test
 import 'package:waitsafe_server/src/generated/greetings/greeting.dart'
     as _iqsffyht;
 import 'package:waitsafe_server/src/generated/journey.dart' as _i28xvvec;
+import 'package:waitsafe_server/src/generated/location_ping.dart' as _iwa7q8zi;
 import 'package:waitsafe_server/src/generated/trusted_contact.dart'
     as _ieph6xy2;
 import 'package:waitsafe_server/src/generated/protocol.dart';
@@ -168,7 +169,11 @@ class TestEndpoints {
 
   late final _ContactEndpoint contact;
 
+  late final _EmergencyEndpoint emergency;
+
   late final _JourneyEndpoint journey;
+
+  late final _LocationEndpoint location;
 
   late final _PingEndpoint ping;
 
@@ -194,7 +199,15 @@ class _InternalTestEndpoints extends TestEndpoints
       endpoints,
       serializationManager,
     );
+    emergency = _EmergencyEndpoint(
+      endpoints,
+      serializationManager,
+    );
     journey = _JourneyEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    location = _LocationEndpoint(
       endpoints,
       serializationManager,
     );
@@ -772,6 +785,54 @@ class _ContactEndpoint {
   }
 }
 
+class _EmergencyEndpoint {
+  _EmergencyEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<bool> trigger(
+    _ist.TestSessionBuilder sessionBuilder, {
+    double? lat,
+    double? lng,
+    double? accuracyMeters,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'emergency',
+            method: 'trigger',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'emergency',
+          methodName: 'trigger',
+          parameters: _ist.testObjectToJson({
+            'lat': lat,
+            'lng': lng,
+            'accuracyMeters': accuracyMeters,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
 class _JourneyEndpoint {
   _JourneyEndpoint(
     this._endpointDispatch,
@@ -972,6 +1033,56 @@ class _JourneyEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_i28xvvec.Journey?>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _LocationEndpoint {
+  _LocationEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_iwa7q8zi.LocationPing> ping(
+    _ist.TestSessionBuilder sessionBuilder,
+    double lat,
+    double lng, {
+    double? accuracyMeters,
+    int? journeyId,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'location',
+            method: 'ping',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'location',
+          methodName: 'ping',
+          parameters: _ist.testObjectToJson({
+            'lat': lat,
+            'lng': lng,
+            'accuracyMeters': accuracyMeters,
+            'journeyId': journeyId,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwa7q8zi.LocationPing>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

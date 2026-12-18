@@ -19,7 +19,9 @@ import 'package:waitsafe_server/src/generated/future_calls.dart' as _i8rkina4;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/contact_endpoint.dart' as _iioqm6zp;
+import '../endpoints/emergency_endpoint.dart' as _iu421wgl;
 import '../endpoints/journey_endpoint.dart' as _iks3ljmx;
+import '../endpoints/location_endpoint.dart' as _iu1rtxjg;
 import '../endpoints/ping_endpoint.dart' as _iyjcfifr;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
@@ -55,10 +57,22 @@ class Endpoints extends _is.EndpointDispatch {
           'contact',
           null,
         ),
+      'emergency': _iu421wgl.EmergencyEndpoint()
+        ..initialize(
+          server,
+          'emergency',
+          null,
+        ),
       'journey': _iks3ljmx.JourneyEndpoint()
         ..initialize(
           server,
           'journey',
+          null,
+        ),
+      'location': _iu1rtxjg.LocationEndpoint()
+        ..initialize(
+          server,
+          'location',
           null,
         ),
       'ping': _iyjcfifr.PingEndpoint()
@@ -434,6 +448,43 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
+    connectors['emergency'] = _is.EndpointConnector(
+      name: 'emergency',
+      endpoint: endpoints['emergency']!,
+      methodConnectors: {
+        'trigger': _is.MethodConnector(
+          name: 'trigger',
+          params: {
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'accuracyMeters': _is.ParameterDescription(
+              name: 'accuracyMeters',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['emergency'] as _iu421wgl.EmergencyEndpoint)
+                  .trigger(
+                    session,
+                    lat: params['lat'],
+                    lng: params['lng'],
+                    accuracyMeters: params['accuracyMeters'],
+                  ),
+        ),
+      },
+    );
     connectors['journey'] = _is.EndpointConnector(
       name: 'journey',
       endpoint: endpoints['journey']!,
@@ -572,6 +623,49 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
                   .getActive(session),
+        ),
+      },
+    );
+    connectors['location'] = _is.EndpointConnector(
+      name: 'location',
+      endpoint: endpoints['location']!,
+      methodConnectors: {
+        'ping': _is.MethodConnector(
+          name: 'ping',
+          params: {
+            'lat': _is.ParameterDescription(
+              name: 'lat',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'lng': _is.ParameterDescription(
+              name: 'lng',
+              type: _is.getType<double>(),
+              nullable: false,
+            ),
+            'accuracyMeters': _is.ParameterDescription(
+              name: 'accuracyMeters',
+              type: _is.getType<double?>(),
+              nullable: true,
+            ),
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['location'] as _iu1rtxjg.LocationEndpoint).ping(
+                    session,
+                    params['lat'],
+                    params['lng'],
+                    accuracyMeters: params['accuracyMeters'],
+                    journeyId: params['journeyId'],
+                  ),
         ),
       },
     );
