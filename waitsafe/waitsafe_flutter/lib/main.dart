@@ -5,7 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
 
 import 'client.dart';
-import 'screens/contacts_screen.dart';
+import 'screens/home_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -51,7 +51,7 @@ class _MyHomePageState extends State<MyHomePage> {
   @override
   Widget build(BuildContext context) {
     if (client.auth.isAuthenticated) {
-      return ContactsScreen(
+      return HomeScreen(
         onSignOut: () async {
           await client.auth.signOutDevice();
           if (mounted) setState(() {});
