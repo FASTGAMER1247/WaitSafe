@@ -24,6 +24,7 @@ import 'package:waitsafe_server/src/generated/future_calls_generated_models/test
     as _i0jm6t64;
 import 'package:waitsafe_server/src/generated/greetings/greeting.dart'
     as _iqsffyht;
+import 'package:waitsafe_server/src/generated/journey.dart' as _i28xvvec;
 import 'package:waitsafe_server/src/generated/trusted_contact.dart'
     as _ieph6xy2;
 import 'package:waitsafe_server/src/generated/protocol.dart';
@@ -167,6 +168,8 @@ class TestEndpoints {
 
   late final _ContactEndpoint contact;
 
+  late final _JourneyEndpoint journey;
+
   late final _PingEndpoint ping;
 
   late final _GreetingEndpoint greeting;
@@ -188,6 +191,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     contact = _ContactEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    journey = _JourneyEndpoint(
       endpoints,
       serializationManager,
     );
@@ -757,6 +764,214 @@ class _ContactEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<bool>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+}
+
+class _JourneyEndpoint {
+  _JourneyEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i28xvvec.Journey> create(
+    _ist.TestSessionBuilder sessionBuilder,
+    String destination,
+    DateTime etaAt,
+    int checkInIntervalSeconds,
+    int gracePeriodSeconds,
+    List<int> contactIds, {
+    required bool demoMode,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'create',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'create',
+          parameters: _ist.testObjectToJson({
+            'destination': destination,
+            'etaAt': etaAt,
+            'checkInIntervalSeconds': checkInIntervalSeconds,
+            'gracePeriodSeconds': gracePeriodSeconds,
+            'contactIds': contactIds,
+            'demoMode': demoMode,
+          }),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i28xvvec.Journey> start(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'start',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'start',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i28xvvec.Journey> confirmSafe(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'confirmSafe',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'confirmSafe',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i28xvvec.Journey> arrive(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'arrive',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'arrive',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i28xvvec.Journey> cancel(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'cancel',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'cancel',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_i28xvvec.Journey?> getActive(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'getActive',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'getActive',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();

@@ -17,6 +17,13 @@ contact:
   - add:
   - list:
   - remove:
+journey:
+  - create:
+  - start:
+  - confirmSafe:
+  - arrive:
+  - cancel:
+  - getActive:
 ping:
   - ping:
   - scheduleFutureCallTest:

@@ -19,6 +19,7 @@ import 'package:waitsafe_server/src/generated/future_calls.dart' as _i8rkina4;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/contact_endpoint.dart' as _iioqm6zp;
+import '../endpoints/journey_endpoint.dart' as _iks3ljmx;
 import '../endpoints/ping_endpoint.dart' as _iyjcfifr;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
@@ -52,6 +53,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'contact',
+          null,
+        ),
+      'journey': _iks3ljmx.JourneyEndpoint()
+        ..initialize(
+          server,
+          'journey',
           null,
         ),
       'ping': _iyjcfifr.PingEndpoint()
@@ -424,6 +431,147 @@ class Endpoints extends _is.EndpointDispatch {
                     session,
                     params['contactId'],
                   ),
+        ),
+      },
+    );
+    connectors['journey'] = _is.EndpointConnector(
+      name: 'journey',
+      endpoint: endpoints['journey']!,
+      methodConnectors: {
+        'create': _is.MethodConnector(
+          name: 'create',
+          params: {
+            'destination': _is.ParameterDescription(
+              name: 'destination',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'etaAt': _is.ParameterDescription(
+              name: 'etaAt',
+              type: _is.getType<DateTime>(),
+              nullable: false,
+            ),
+            'checkInIntervalSeconds': _is.ParameterDescription(
+              name: 'checkInIntervalSeconds',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'gracePeriodSeconds': _is.ParameterDescription(
+              name: 'gracePeriodSeconds',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+            'contactIds': _is.ParameterDescription(
+              name: 'contactIds',
+              type: _is.getType<List<int>>(),
+              nullable: false,
+            ),
+            'demoMode': _is.ParameterDescription(
+              name: 'demoMode',
+              type: _is.getType<bool>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['journey'] as _iks3ljmx.JourneyEndpoint).create(
+                    session,
+                    params['destination'],
+                    params['etaAt'],
+                    params['checkInIntervalSeconds'],
+                    params['gracePeriodSeconds'],
+                    params['contactIds'],
+                    demoMode: params['demoMode'],
+                  ),
+        ),
+        'start': _is.MethodConnector(
+          name: 'start',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['journey'] as _iks3ljmx.JourneyEndpoint).start(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'confirmSafe': _is.MethodConnector(
+          name: 'confirmSafe',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
+                  .confirmSafe(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'arrive': _is.MethodConnector(
+          name: 'arrive',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['journey'] as _iks3ljmx.JourneyEndpoint).arrive(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'cancel': _is.MethodConnector(
+          name: 'cancel',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['journey'] as _iks3ljmx.JourneyEndpoint).cancel(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'getActive': _is.MethodConnector(
+          name: 'getActive',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
+                  .getActive(session),
         ),
       },
     );

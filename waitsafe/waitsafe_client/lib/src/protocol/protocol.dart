@@ -69,6 +69,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_ikphhjbq.TrustedContact?>,
           _isc.getType<_iv73i78m.User?>,
           _isc.getType<List<_idlx76g5.TrustedContact>>,
+          _isc.getType<List<int>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -172,6 +173,9 @@ class Protocol extends _isc.SerializationManager
               .map((e) => deserialize<_idlx76g5.TrustedContact>(e))
               .toList()
           as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

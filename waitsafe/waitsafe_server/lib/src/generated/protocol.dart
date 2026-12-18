@@ -74,6 +74,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_ikphhjbq.TrustedContact?>,
           _is.getType<_iv73i78m.User?>,
           _is.getType<List<_ieph6xy2.TrustedContact>>,
+          _is.getType<List<int>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -697,6 +698,9 @@ class Protocol extends _is.DatabaseSerializationManager
               .map((e) => deserialize<_ieph6xy2.TrustedContact>(e))
               .toList()
           as T;
+    }
+    if (t == List<int>) {
+      return (data as List).map((e) => deserialize<int>(e)).toList() as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

@@ -19,6 +19,7 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:waitsafe_client/src/protocol/greetings/greeting.dart'
     as _izlh3qnw;
+import 'package:waitsafe_client/src/protocol/journey.dart' as _ictmastg;
 import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'protocol.dart' as _il2as5qe;
 
@@ -392,6 +393,76 @@ class EndpointContact extends _isc.EndpointRef {
   );
 }
 
+/// Server-side journey lifecycle endpoint (F1).
+/// {@category Endpoint}
+class EndpointJourney extends _isc.EndpointRef {
+  EndpointJourney(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'journey';
+
+  /// Creates a new [Journey] in [JourneyState.PLANNED].
+  _ida.Future<_ictmastg.Journey> create(
+    String destination,
+    DateTime etaAt,
+    int checkInIntervalSeconds,
+    int gracePeriodSeconds,
+    List<int> contactIds, {
+    required bool demoMode,
+  }) => caller.callServerEndpoint<_ictmastg.Journey>(
+    'journey',
+    'create',
+    {
+      'destination': destination,
+      'etaAt': etaAt,
+      'checkInIntervalSeconds': checkInIntervalSeconds,
+      'gracePeriodSeconds': gracePeriodSeconds,
+      'contactIds': contactIds,
+      'demoMode': demoMode,
+    },
+  );
+
+  /// Transitions a [JourneyState.PLANNED] journey to [JourneyState.ACTIVE].
+  _ida.Future<_ictmastg.Journey> start(int journeyId) =>
+      caller.callServerEndpoint<_ictmastg.Journey>(
+        'journey',
+        'start',
+        {'journeyId': journeyId},
+      );
+
+  /// Confirms the traveller is safe from [CHECKIN_DUE], [GRACE], or [ALERTED].
+  _ida.Future<_ictmastg.Journey> confirmSafe(int journeyId) =>
+      caller.callServerEndpoint<_ictmastg.Journey>(
+        'journey',
+        'confirmSafe',
+        {'journeyId': journeyId},
+      );
+
+  /// Marks the journey as [JourneyState.ARRIVED].
+  _ida.Future<_ictmastg.Journey> arrive(int journeyId) =>
+      caller.callServerEndpoint<_ictmastg.Journey>(
+        'journey',
+        'arrive',
+        {'journeyId': journeyId},
+      );
+
+  /// Cancels the journey ([JourneyState.CANCELLED]).
+  _ida.Future<_ictmastg.Journey> cancel(int journeyId) =>
+      caller.callServerEndpoint<_ictmastg.Journey>(
+        'journey',
+        'cancel',
+        {'journeyId': journeyId},
+      );
+
+  /// Returns the authenticated user's current non-terminal [Journey], if any.
+  _ida.Future<_ictmastg.Journey?> getActive() =>
+      caller.callServerEndpoint<_ictmastg.Journey?>(
+        'journey',
+        'getActive',
+        {},
+      );
+}
+
 /// {@category Endpoint}
 class EndpointPing extends _isc.EndpointRef {
   EndpointPing(_isc.EndpointCaller caller) : super(caller);
@@ -475,6 +546,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointContact contact = EndpointContact(this);
 
+  late final EndpointJourney journey = EndpointJourney(this);
+
   late final EndpointPing ping = EndpointPing(this);
 
   late final EndpointGreeting greeting = EndpointGreeting(this);
@@ -486,6 +559,7 @@ class Client extends _isc.ServerpodClientShared {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
     'contact': contact,
+    'journey': journey,
     'ping': ping,
     'greeting': greeting,
   };
