@@ -177,6 +177,8 @@ class TestEndpoints {
 
   late final _PingEndpoint ping;
 
+  late final _StatusEndpoint status;
+
   late final _GreetingEndpoint greeting;
 }
 
@@ -212,6 +214,10 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
     ping = _PingEndpoint(
+      endpoints,
+      serializationManager,
+    );
+    status = _StatusEndpoint(
       endpoints,
       serializationManager,
     );
@@ -1157,6 +1163,80 @@ class _PingEndpoint {
         await _localUniqueSession.close();
       }
     });
+  }
+}
+
+class _StatusEndpoint {
+  _StatusEndpoint(
+    this._endpointDispatch,
+    this._serializationManager,
+  );
+
+  final _is.EndpointDispatch _endpointDispatch;
+
+  final _is.SerializationManager _serializationManager;
+
+  _ida.Future<_i28xvvec.Journey> getSnapshot(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'status',
+            method: 'getSnapshot',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'status',
+          methodName: 'getSnapshot',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Stream<_i28xvvec.Journey> watch(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) {
+    var _localTestStreamManager = _ist.TestStreamManager<_i28xvvec.Journey>();
+    _ist.callStreamFunctionAndHandleExceptions(
+      () async {
+        var _localUniqueSession =
+            (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+              endpoint: 'status',
+              method: 'watch',
+            );
+        var _localCallContext = await _endpointDispatch
+            .getMethodStreamCallContext(
+              createSessionCallback: (_) => _localUniqueSession,
+              endpointPath: 'status',
+              methodName: 'watch',
+              arguments: {'journeyId': journeyId},
+              requestedInputStreams: [],
+              serializationManager: _serializationManager,
+            );
+        await _localTestStreamManager.callStreamMethod(
+          _localCallContext,
+          _localUniqueSession,
+          {},
+        );
+      },
+      _localTestStreamManager.outputStreamController,
+    );
+    return _localTestStreamManager.outputStreamController.stream;
   }
 }
 

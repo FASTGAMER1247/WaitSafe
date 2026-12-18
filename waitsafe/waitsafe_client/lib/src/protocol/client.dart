@@ -540,6 +540,35 @@ class EndpointPing extends _isc.EndpointRef {
       );
 }
 
+/// Authorised journey status & streaming endpoint (F4).
+/// {@category Endpoint}
+class EndpointStatus extends _isc.EndpointRef {
+  EndpointStatus(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'status';
+
+  /// Returns a single authorized snapshot of [journeyId].
+  _ida.Future<_ictmastg.Journey> getSnapshot(int journeyId) =>
+      caller.callServerEndpoint<_ictmastg.Journey>(
+        'status',
+        'getSnapshot',
+        {'journeyId': journeyId},
+      );
+
+  /// Streams live [Journey] state updates to an authorized watcher.
+  _ida.Stream<_ictmastg.Journey> watch(int journeyId) =>
+      caller.callStreamingServerEndpoint<
+        _ida.Stream<_ictmastg.Journey>,
+        _ictmastg.Journey
+      >(
+        'status',
+        'watch',
+        {'journeyId': journeyId},
+        {},
+      );
+}
+
 /// This is an example endpoint that returns a greeting message through
 /// its [hello] method.
 /// {@category Endpoint}
@@ -610,6 +639,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointPing ping = EndpointPing(this);
 
+  late final EndpointStatus status = EndpointStatus(this);
+
   late final EndpointGreeting greeting = EndpointGreeting(this);
 
   late final Modules modules = Modules(this);
@@ -623,6 +654,7 @@ class Client extends _isc.ServerpodClientShared {
     'journey': journey,
     'location': location,
     'ping': ping,
+    'status': status,
     'greeting': greeting,
   };
 

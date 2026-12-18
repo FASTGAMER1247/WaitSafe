@@ -113,14 +113,20 @@ class AlertMessageFormatter {
     required int journeyId,
     double? lat,
     double? lng,
+    bool demoMode = false,
   }) {
     final utc = timestampUtc.toUtc();
     final label = formatAlertType(alertType);
+    final demoPrefix = demoMode ? '[DEMO] ' : '';
     final subject = alertType == 'marked_safe'
-        ? '[WaitSafe] $userName marked safe ($destination)'
-        : '[WaitSafe Alert] $label — $userName';
+        ? '$demoPrefix[WaitSafe] $userName marked safe ($destination)'
+        : '$demoPrefix[WaitSafe Alert] $label — $userName';
 
-    final buffer = StringBuffer()
+    final buffer = StringBuffer();
+    if (demoMode) {
+      buffer.writeln('*** DEMO MODE ALERT — compressed timings, not a real emergency ***');
+    }
+    buffer
       ..writeln('WaitSafe Notification: $label')
       ..writeln('Traveller: $userName')
       ..writeln('Destination: $destination')
@@ -202,6 +208,7 @@ class AlertDeliveryService {
         journeyId: journey.id!,
         lat: alertEvent.lat,
         lng: alertEvent.lng,
+        demoMode: journey.demoMode,
       );
       final ok = await emailSender.send(msg);
       if (!ok) allSucceeded = false;

@@ -31,5 +31,8 @@ location:
 ping:
   - ping:
   - scheduleFutureCallTest:
+status:
+  - getSnapshot:
+  - watch:
 greeting:
   - hello:

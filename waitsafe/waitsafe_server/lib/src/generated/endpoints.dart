@@ -23,6 +23,7 @@ import '../endpoints/emergency_endpoint.dart' as _iu421wgl;
 import '../endpoints/journey_endpoint.dart' as _iks3ljmx;
 import '../endpoints/location_endpoint.dart' as _iu1rtxjg;
 import '../endpoints/ping_endpoint.dart' as _iyjcfifr;
+import '../endpoints/status_endpoint.dart' as _iv1cbiab;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
@@ -79,6 +80,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'ping',
+          null,
+        ),
+      'status': _iv1cbiab.StatusEndpoint()
+        ..initialize(
+          server,
+          'status',
           null,
         ),
       'greeting': _il624ik7.GreetingEndpoint()
@@ -692,6 +699,52 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async => (endpoints['ping'] as _iyjcfifr.PingEndpoint)
                   .scheduleFutureCallTest(session),
+        ),
+      },
+    );
+    connectors['status'] = _is.EndpointConnector(
+      name: 'status',
+      endpoint: endpoints['status']!,
+      methodConnectors: {
+        'getSnapshot': _is.MethodConnector(
+          name: 'getSnapshot',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['status'] as _iv1cbiab.StatusEndpoint).getSnapshot(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'watch': _is.MethodStreamConnector(
+          name: 'watch',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          streamParams: {},
+          returnType: _is.MethodStreamReturnType.streamType,
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+                Map<String, Stream> streamParams,
+              ) => (endpoints['status'] as _iv1cbiab.StatusEndpoint).watch(
+                session,
+                params['journeyId'],
+              ),
         ),
       },
     );
