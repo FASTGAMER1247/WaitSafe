@@ -1,0 +1,21 @@
+# Secrets
+**/config/passwords.yaml
+.env
+.env.*
+
+# Dart / Flutter / Serverpod build artifacts
+.dart_tool/
+.packages
+build/
+**/build/
+**/.dart_tool/
+**/web/app/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
