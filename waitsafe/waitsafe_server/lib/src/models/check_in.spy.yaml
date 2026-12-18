@@ -1,0 +1,10 @@
+class: CheckIn
+table: check_in
+fields:
+  journeyId: int
+  deadlineAt: DateTime
+  confirmedAt: DateTime?
+  status: String
+indexes:
+  check_in_journey_deadline_idx:
+    fields: journeyId, deadlineAt

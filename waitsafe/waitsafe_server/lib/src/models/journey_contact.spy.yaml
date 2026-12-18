@@ -1,0 +1,9 @@
+class: JourneyContact
+table: journey_contact
+fields:
+  journeyId: int
+  contactId: int
+indexes:
+  journey_contact_unique_idx:
+    fields: journeyId, contactId
+    unique: true

@@ -1,0 +1,20 @@
+class: Journey
+table: journey
+fields:
+  userId: int
+  destination: String
+  state: JourneyState
+  etaAt: DateTime
+  checkInIntervalSeconds: int
+  gracePeriodSeconds: int
+  nextDeadlineAt: DateTime?
+  demoMode: bool
+  startedAt: DateTime?
+  endedAt: DateTime?
+  createdAt: DateTime
+  updatedAt: DateTime
+indexes:
+  journey_user_state_idx:
+    fields: userId, state
+  journey_state_deadline_idx:
+    fields: state, nextDeadlineAt

@@ -16,8 +16,24 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'alert_event.dart' as _i52c55ru;
+import 'check_in.dart' as _if7ha0eo;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'journey.dart' as _iuh01ynj;
+import 'journey_contact.dart' as _iyg3o1ta;
+import 'journey_state.dart' as _igvmqn6e;
+import 'location_ping.dart' as _i775ycu8;
+import 'trusted_contact.dart' as _ikphhjbq;
+import 'user.dart' as _iv73i78m;
+export 'alert_event.dart';
+export 'check_in.dart';
 export 'greetings/greeting.dart';
+export 'journey.dart';
+export 'journey_contact.dart';
+export 'journey_state.dart';
+export 'location_ping.dart';
+export 'trusted_contact.dart';
+export 'user.dart';
 export 'client.dart';
 
 class Protocol extends _isc.SerializationManager
@@ -33,14 +49,40 @@ class Protocol extends _isc.SerializationManager
       _isc.ProtocolDeserialization.cached(
         this,
         types: const [
+          _isc.getType<_i52c55ru.AlertEvent>,
+          _isc.getType<_if7ha0eo.CheckIn>,
           _isc.getType<_izw8z7ou.Greeting>,
+          _isc.getType<_iuh01ynj.Journey>,
+          _isc.getType<_iyg3o1ta.JourneyContact>,
+          _isc.getType<_igvmqn6e.JourneyState>,
+          _isc.getType<_i775ycu8.LocationPing>,
+          _isc.getType<_ikphhjbq.TrustedContact>,
+          _isc.getType<_iv73i78m.User>,
+          _isc.getType<_i52c55ru.AlertEvent?>,
+          _isc.getType<_if7ha0eo.CheckIn?>,
           _isc.getType<_izw8z7ou.Greeting?>,
+          _isc.getType<_iuh01ynj.Journey?>,
+          _isc.getType<_iyg3o1ta.JourneyContact?>,
+          _isc.getType<_igvmqn6e.JourneyState?>,
+          _isc.getType<_i775ycu8.LocationPing?>,
+          _isc.getType<_ikphhjbq.TrustedContact?>,
+          _isc.getType<_iv73i78m.User?>,
         ],
         modules: const [
           _iaic.Protocol.new,
           _iacc.Protocol.new,
         ],
-        classNames: const ['Greeting'],
+        classNames: const [
+          'AlertEvent',
+          'CheckIn',
+          'Greeting',
+          'Journey',
+          'JourneyContact',
+          'JourneyState',
+          'LocationPing',
+          'TrustedContact',
+          'User',
+        ],
       );
 
   static String? getClassNameFromObjectJson(dynamic data) =>
@@ -67,11 +109,61 @@ class Protocol extends _isc.SerializationManager
       }
     }
 
+    if (t == _i52c55ru.AlertEvent) {
+      return _i52c55ru.AlertEvent.fromJson(data) as T;
+    }
+    if (t == _if7ha0eo.CheckIn) {
+      return _if7ha0eo.CheckIn.fromJson(data) as T;
+    }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
+    if (t == _iuh01ynj.Journey) {
+      return _iuh01ynj.Journey.fromJson(data) as T;
+    }
+    if (t == _iyg3o1ta.JourneyContact) {
+      return _iyg3o1ta.JourneyContact.fromJson(data) as T;
+    }
+    if (t == _igvmqn6e.JourneyState) {
+      return _igvmqn6e.JourneyState.fromJson(data) as T;
+    }
+    if (t == _i775ycu8.LocationPing) {
+      return _i775ycu8.LocationPing.fromJson(data) as T;
+    }
+    if (t == _ikphhjbq.TrustedContact) {
+      return _ikphhjbq.TrustedContact.fromJson(data) as T;
+    }
+    if (t == _iv73i78m.User) {
+      return _iv73i78m.User.fromJson(data) as T;
+    }
+    if (t == _isc.getType<_i52c55ru.AlertEvent?>()) {
+      return (data != null ? _i52c55ru.AlertEvent.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_if7ha0eo.CheckIn?>()) {
+      return (data != null ? _if7ha0eo.CheckIn.fromJson(data) : null) as T;
+    }
     if (t == _isc.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iuh01ynj.Journey?>()) {
+      return (data != null ? _iuh01ynj.Journey.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_iyg3o1ta.JourneyContact?>()) {
+      return (data != null ? _iyg3o1ta.JourneyContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_igvmqn6e.JourneyState?>()) {
+      return (data != null ? _igvmqn6e.JourneyState.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_i775ycu8.LocationPing?>()) {
+      return (data != null ? _i775ycu8.LocationPing.fromJson(data) : null) as T;
+    }
+    if (t == _isc.getType<_ikphhjbq.TrustedContact?>()) {
+      return (data != null ? _ikphhjbq.TrustedContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _isc.getType<_iv73i78m.User?>()) {
+      return (data != null ? _iv73i78m.User.fromJson(data) : null) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -88,7 +180,15 @@ class Protocol extends _isc.SerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i52c55ru.AlertEvent => 'AlertEvent',
+      _if7ha0eo.CheckIn => 'CheckIn',
       _izw8z7ou.Greeting => 'Greeting',
+      _iuh01ynj.Journey => 'Journey',
+      _iyg3o1ta.JourneyContact => 'JourneyContact',
+      _igvmqn6e.JourneyState => 'JourneyState',
+      _i775ycu8.LocationPing => 'LocationPing',
+      _ikphhjbq.TrustedContact => 'TrustedContact',
+      _iv73i78m.User => 'User',
       _ => null,
     };
   }
@@ -103,8 +203,24 @@ class Protocol extends _isc.SerializationManager
     }
 
     switch (data) {
+      case _i52c55ru.AlertEvent():
+        return 'AlertEvent';
+      case _if7ha0eo.CheckIn():
+        return 'CheckIn';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _iuh01ynj.Journey():
+        return 'Journey';
+      case _iyg3o1ta.JourneyContact():
+        return 'JourneyContact';
+      case _igvmqn6e.JourneyState():
+        return 'JourneyState';
+      case _i775ycu8.LocationPing():
+        return 'LocationPing';
+      case _ikphhjbq.TrustedContact():
+        return 'TrustedContact';
+      case _iv73i78m.User():
+        return 'User';
     }
     className = _iaic.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -127,8 +243,32 @@ class Protocol extends _isc.SerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'AlertEvent') {
+      return deserialize<_i52c55ru.AlertEvent>(data['data']);
+    }
+    if (dataClassName == 'CheckIn') {
+      return deserialize<_if7ha0eo.CheckIn>(data['data']);
+    }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'Journey') {
+      return deserialize<_iuh01ynj.Journey>(data['data']);
+    }
+    if (dataClassName == 'JourneyContact') {
+      return deserialize<_iyg3o1ta.JourneyContact>(data['data']);
+    }
+    if (dataClassName == 'JourneyState') {
+      return deserialize<_igvmqn6e.JourneyState>(data['data']);
+    }
+    if (dataClassName == 'LocationPing') {
+      return deserialize<_i775ycu8.LocationPing>(data['data']);
+    }
+    if (dataClassName == 'TrustedContact') {
+      return deserialize<_ikphhjbq.TrustedContact>(data['data']);
+    }
+    if (dataClassName == 'User') {
+      return deserialize<_iv73i78m.User>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iaic.Protocol().deserializeByClassName({

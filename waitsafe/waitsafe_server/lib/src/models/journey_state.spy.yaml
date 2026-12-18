@@ -1,0 +1,9 @@
+enum: JourneyState
+values:
+  - PLANNED
+  - ACTIVE
+  - CHECKIN_DUE
+  - GRACE
+  - ALERTED
+  - ARRIVED
+  - CANCELLED

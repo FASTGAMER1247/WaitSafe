@@ -1,0 +1,11 @@
+class: User
+table: waitsafe_user
+fields:
+  authUserId: String
+  name: String
+  email: String
+  createdAt: DateTime
+indexes:
+  waitsafe_user_auth_idx:
+    fields: authUserId
+    unique: true

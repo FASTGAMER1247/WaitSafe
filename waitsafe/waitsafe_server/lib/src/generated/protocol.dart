@@ -17,10 +17,26 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'alert_event.dart' as _i52c55ru;
+import 'check_in.dart' as _if7ha0eo;
 import 'future_calls_generated_models/test_future_call_log_ping_model.dart'
     as _ifs03lxd;
 import 'greetings/greeting.dart' as _izw8z7ou;
+import 'journey.dart' as _iuh01ynj;
+import 'journey_contact.dart' as _iyg3o1ta;
+import 'journey_state.dart' as _igvmqn6e;
+import 'location_ping.dart' as _i775ycu8;
+import 'trusted_contact.dart' as _ikphhjbq;
+import 'user.dart' as _iv73i78m;
+export 'alert_event.dart';
+export 'check_in.dart';
 export 'greetings/greeting.dart';
+export 'journey.dart';
+export 'journey_contact.dart';
+export 'journey_state.dart';
+export 'location_ping.dart';
+export 'trusted_contact.dart';
+export 'user.dart';
 
 class Protocol extends _is.DatabaseSerializationManager
     implements _is.DatabaseProtocolDeserializationProvider {
@@ -35,10 +51,26 @@ class Protocol extends _is.DatabaseSerializationManager
       _is.ProtocolDeserialization.cached(
         this,
         types: const [
+          _is.getType<_i52c55ru.AlertEvent>,
+          _is.getType<_if7ha0eo.CheckIn>,
           _is.getType<_ifs03lxd.TestFutureCallLogPingModel>,
           _is.getType<_izw8z7ou.Greeting>,
+          _is.getType<_iuh01ynj.Journey>,
+          _is.getType<_iyg3o1ta.JourneyContact>,
+          _is.getType<_igvmqn6e.JourneyState>,
+          _is.getType<_i775ycu8.LocationPing>,
+          _is.getType<_ikphhjbq.TrustedContact>,
+          _is.getType<_iv73i78m.User>,
+          _is.getType<_i52c55ru.AlertEvent?>,
+          _is.getType<_if7ha0eo.CheckIn?>,
           _is.getType<_ifs03lxd.TestFutureCallLogPingModel?>,
           _is.getType<_izw8z7ou.Greeting?>,
+          _is.getType<_iuh01ynj.Journey?>,
+          _is.getType<_iyg3o1ta.JourneyContact?>,
+          _is.getType<_igvmqn6e.JourneyState?>,
+          _is.getType<_i775ycu8.LocationPing?>,
+          _is.getType<_ikphhjbq.TrustedContact?>,
+          _is.getType<_iv73i78m.User?>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -46,8 +78,16 @@ class Protocol extends _is.DatabaseSerializationManager
           _isp.Protocol.new,
         ],
         classNames: const [
+          'AlertEvent',
+          'CheckIn',
           'TestFutureCallLogPingModel',
           'Greeting',
+          'Journey',
+          'JourneyContact',
+          'JourneyState',
+          'LocationPing',
+          'TrustedContact',
+          'User',
         ],
       );
 
@@ -58,7 +98,507 @@ class Protocol extends _is.DatabaseSerializationManager
     ..._isp.Protocol.targetTableDefinitions,
   ];
 
-  static List<_isp.TableDefinition> get _ownTableDefinitions => [];
+  static List<_isp.TableDefinition> get _ownTableDefinitions => [
+    _isp.TableDefinition(
+      name: 'alert_event',
+      dartName: 'AlertEvent',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'journeyId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'type',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'deadlineKey',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'sentAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'alert_event_idempotency_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'journeyId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'type',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'deadlineKey',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'check_in',
+      dartName: 'CheckIn',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'journeyId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'deadlineAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'confirmedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'status',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'check_in_journey_deadline_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'journeyId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'deadlineAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'journey',
+      dartName: 'Journey',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'destination',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'state',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'protocol:JourneyState',
+        ),
+        _isp.ColumnDefinition(
+          name: 'etaAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'checkInIntervalSeconds',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'gracePeriodSeconds',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'nextDeadlineAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'demoMode',
+          columnType: _isp.ColumnType.boolean,
+          isNullable: false,
+          dartType: 'bool',
+        ),
+        _isp.ColumnDefinition(
+          name: 'startedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'endedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: true,
+          dartType: 'DateTime?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+        _isp.ColumnDefinition(
+          name: 'updatedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'journey_user_state_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'state',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+        _isp.IndexDefinition(
+          indexName: 'journey_state_deadline_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'state',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'nextDeadlineAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'journey_contact',
+      dartName: 'JourneyContact',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'journeyId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'contactId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'journey_contact_unique_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'journeyId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'contactId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'location_ping',
+      dartName: 'LocationPing',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'journeyId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lat',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'lng',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: false,
+          dartType: 'double',
+        ),
+        _isp.ColumnDefinition(
+          name: 'accuracyMeters',
+          columnType: _isp.ColumnType.doublePrecision,
+          isNullable: true,
+          dartType: 'double?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'recordedAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'location_ping_journey_time_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'journeyId',
+            ),
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'recordedAt',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'trusted_contact',
+      dartName: 'TrustedContact',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'userId',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'email',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'phone',
+          columnType: _isp.ColumnType.text,
+          isNullable: true,
+          dartType: 'String?',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'trusted_contact_user_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'userId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: false,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+    _isp.TableDefinition(
+      name: 'waitsafe_user',
+      dartName: 'User',
+      schema: 'public',
+      module: 'waitsafe',
+      columns: [
+        _isp.ColumnDefinition(
+          name: 'id',
+          columnType: _isp.ColumnType.bigint,
+          isNullable: false,
+          dartType: 'int?',
+          columnDefault: 'serial',
+        ),
+        _isp.ColumnDefinition(
+          name: 'authUserId',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'name',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'email',
+          columnType: _isp.ColumnType.text,
+          isNullable: false,
+          dartType: 'String',
+        ),
+        _isp.ColumnDefinition(
+          name: 'createdAt',
+          columnType: _isp.ColumnType.timestampWithoutTimeZone,
+          isNullable: false,
+          dartType: 'DateTime',
+        ),
+      ],
+      foreignKeys: [],
+      indexes: [
+        _isp.IndexDefinition(
+          indexName: 'waitsafe_user_auth_idx',
+          tableSpace: null,
+          elements: [
+            _isp.IndexElementDefinition(
+              type: _isp.IndexElementDefinitionType.column,
+              definition: 'authUserId',
+            ),
+          ],
+          type: 'btree',
+          isUnique: true,
+          isPrimary: false,
+        ),
+      ],
+      managed: true,
+    ),
+  ];
 
   static String? getClassNameFromObjectJson(dynamic data) =>
       _is.ProtocolDeserialization.readClassName(data);
@@ -84,11 +624,41 @@ class Protocol extends _is.DatabaseSerializationManager
       }
     }
 
+    if (t == _i52c55ru.AlertEvent) {
+      return _i52c55ru.AlertEvent.fromJson(data) as T;
+    }
+    if (t == _if7ha0eo.CheckIn) {
+      return _if7ha0eo.CheckIn.fromJson(data) as T;
+    }
     if (t == _ifs03lxd.TestFutureCallLogPingModel) {
       return _ifs03lxd.TestFutureCallLogPingModel.fromJson(data) as T;
     }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
+    }
+    if (t == _iuh01ynj.Journey) {
+      return _iuh01ynj.Journey.fromJson(data) as T;
+    }
+    if (t == _iyg3o1ta.JourneyContact) {
+      return _iyg3o1ta.JourneyContact.fromJson(data) as T;
+    }
+    if (t == _igvmqn6e.JourneyState) {
+      return _igvmqn6e.JourneyState.fromJson(data) as T;
+    }
+    if (t == _i775ycu8.LocationPing) {
+      return _i775ycu8.LocationPing.fromJson(data) as T;
+    }
+    if (t == _ikphhjbq.TrustedContact) {
+      return _ikphhjbq.TrustedContact.fromJson(data) as T;
+    }
+    if (t == _iv73i78m.User) {
+      return _iv73i78m.User.fromJson(data) as T;
+    }
+    if (t == _is.getType<_i52c55ru.AlertEvent?>()) {
+      return (data != null ? _i52c55ru.AlertEvent.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_if7ha0eo.CheckIn?>()) {
+      return (data != null ? _if7ha0eo.CheckIn.fromJson(data) : null) as T;
     }
     if (t == _is.getType<_ifs03lxd.TestFutureCallLogPingModel?>()) {
       return (data != null
@@ -98,6 +668,26 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iuh01ynj.Journey?>()) {
+      return (data != null ? _iuh01ynj.Journey.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_iyg3o1ta.JourneyContact?>()) {
+      return (data != null ? _iyg3o1ta.JourneyContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_igvmqn6e.JourneyState?>()) {
+      return (data != null ? _igvmqn6e.JourneyState.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_i775ycu8.LocationPing?>()) {
+      return (data != null ? _i775ycu8.LocationPing.fromJson(data) : null) as T;
+    }
+    if (t == _is.getType<_ikphhjbq.TrustedContact?>()) {
+      return (data != null ? _ikphhjbq.TrustedContact.fromJson(data) : null)
+          as T;
+    }
+    if (t == _is.getType<_iv73i78m.User?>()) {
+      return (data != null ? _iv73i78m.User.fromJson(data) : null) as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -114,8 +704,16 @@ class Protocol extends _is.DatabaseSerializationManager
 
   static String? getClassNameForType(Type type) {
     return switch (type) {
+      _i52c55ru.AlertEvent => 'AlertEvent',
+      _if7ha0eo.CheckIn => 'CheckIn',
       _ifs03lxd.TestFutureCallLogPingModel => 'TestFutureCallLogPingModel',
       _izw8z7ou.Greeting => 'Greeting',
+      _iuh01ynj.Journey => 'Journey',
+      _iyg3o1ta.JourneyContact => 'JourneyContact',
+      _igvmqn6e.JourneyState => 'JourneyState',
+      _i775ycu8.LocationPing => 'LocationPing',
+      _ikphhjbq.TrustedContact => 'TrustedContact',
+      _iv73i78m.User => 'User',
       _ => null,
     };
   }
@@ -130,10 +728,26 @@ class Protocol extends _is.DatabaseSerializationManager
     }
 
     switch (data) {
+      case _i52c55ru.AlertEvent():
+        return 'AlertEvent';
+      case _if7ha0eo.CheckIn():
+        return 'CheckIn';
       case _ifs03lxd.TestFutureCallLogPingModel():
         return 'TestFutureCallLogPingModel';
       case _izw8z7ou.Greeting():
         return 'Greeting';
+      case _iuh01ynj.Journey():
+        return 'Journey';
+      case _iyg3o1ta.JourneyContact():
+        return 'JourneyContact';
+      case _igvmqn6e.JourneyState():
+        return 'JourneyState';
+      case _i775ycu8.LocationPing():
+        return 'LocationPing';
+      case _ikphhjbq.TrustedContact():
+        return 'TrustedContact';
+      case _iv73i78m.User():
+        return 'User';
     }
     className = _iais.Protocol().getClassNameForObject(data);
     if (className != null) {
@@ -160,11 +774,35 @@ class Protocol extends _is.DatabaseSerializationManager
     if (dataClassName is! String) {
       return super.deserializeByClassName(data);
     }
+    if (dataClassName == 'AlertEvent') {
+      return deserialize<_i52c55ru.AlertEvent>(data['data']);
+    }
+    if (dataClassName == 'CheckIn') {
+      return deserialize<_if7ha0eo.CheckIn>(data['data']);
+    }
     if (dataClassName == 'TestFutureCallLogPingModel') {
       return deserialize<_ifs03lxd.TestFutureCallLogPingModel>(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);
+    }
+    if (dataClassName == 'Journey') {
+      return deserialize<_iuh01ynj.Journey>(data['data']);
+    }
+    if (dataClassName == 'JourneyContact') {
+      return deserialize<_iyg3o1ta.JourneyContact>(data['data']);
+    }
+    if (dataClassName == 'JourneyState') {
+      return deserialize<_igvmqn6e.JourneyState>(data['data']);
+    }
+    if (dataClassName == 'LocationPing') {
+      return deserialize<_i775ycu8.LocationPing>(data['data']);
+    }
+    if (dataClassName == 'TrustedContact') {
+      return deserialize<_ikphhjbq.TrustedContact>(data['data']);
+    }
+    if (dataClassName == 'User') {
+      return deserialize<_iv73i78m.User>(data['data']);
     }
     if (dataClassName.startsWith('serverpod_auth_idp.')) {
       return _iais.Protocol().deserializeByClassName({
@@ -211,6 +849,22 @@ class Protocol extends _is.DatabaseSerializationManager
       if (table != null) {
         return table;
       }
+    }
+    switch (t) {
+      case _i52c55ru.AlertEvent:
+        return _i52c55ru.AlertEvent.t;
+      case _if7ha0eo.CheckIn:
+        return _if7ha0eo.CheckIn.t;
+      case _iuh01ynj.Journey:
+        return _iuh01ynj.Journey.t;
+      case _iyg3o1ta.JourneyContact:
+        return _iyg3o1ta.JourneyContact.t;
+      case _i775ycu8.LocationPing:
+        return _i775ycu8.LocationPing.t;
+      case _ikphhjbq.TrustedContact:
+        return _ikphhjbq.TrustedContact.t;
+      case _iv73i78m.User:
+        return _iv73i78m.User.t;
     }
     return null;
   }

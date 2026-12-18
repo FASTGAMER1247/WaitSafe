@@ -1,0 +1,11 @@
+class: TrustedContact
+table: trusted_contact
+fields:
+  userId: int
+  name: String
+  email: String
+  phone: String?
+  createdAt: DateTime
+indexes:
+  trusted_contact_user_idx:
+    fields: userId

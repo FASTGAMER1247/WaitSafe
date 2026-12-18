@@ -1,0 +1,14 @@
+class: AlertEvent
+table: alert_event
+fields:
+  journeyId: int
+  type: String
+  deadlineKey: String
+  lat: double?
+  lng: double?
+  sentAt: DateTime
+  status: String
+indexes:
+  alert_event_idempotency_idx:
+    fields: journeyId, type, deadlineKey
+    unique: true

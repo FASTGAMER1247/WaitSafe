@@ -1,0 +1,11 @@
+class: LocationPing
+table: location_ping
+fields:
+  journeyId: int
+  lat: double
+  lng: double
+  accuracyMeters: double?
+  recordedAt: DateTime
+indexes:
+  location_ping_journey_time_idx:
+    fields: journeyId, recordedAt
