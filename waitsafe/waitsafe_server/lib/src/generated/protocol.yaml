@@ -13,6 +13,10 @@ emailIdp:
   - hasAccount:
 jwtRefresh:
   - refreshAccessToken:
+contact:
+  - add:
+  - list:
+  - remove:
 ping:
   - ping:
   - scheduleFutureCallTest:

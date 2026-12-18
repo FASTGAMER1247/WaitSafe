@@ -17,6 +17,8 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
+import 'package:waitsafe_server/src/generated/trusted_contact.dart'
+    as _ieph6xy2;
 import 'alert_event.dart' as _i52c55ru;
 import 'check_in.dart' as _if7ha0eo;
 import 'future_calls_generated_models/test_future_call_log_ping_model.dart'
@@ -71,6 +73,7 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_i775ycu8.LocationPing?>,
           _is.getType<_ikphhjbq.TrustedContact?>,
           _is.getType<_iv73i78m.User?>,
+          _is.getType<List<_ieph6xy2.TrustedContact>>,
         ],
         modules: const [
           _iais.Protocol.new,
@@ -688,6 +691,12 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_iv73i78m.User?>()) {
       return (data != null ? _iv73i78m.User.fromJson(data) : null) as T;
+    }
+    if (t == List<_ieph6xy2.TrustedContact>) {
+      return (data as List)
+              .map((e) => deserialize<_ieph6xy2.TrustedContact>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

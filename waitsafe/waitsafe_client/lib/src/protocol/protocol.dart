@@ -16,6 +16,7 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'alert_event.dart' as _i52c55ru;
 import 'check_in.dart' as _if7ha0eo;
 import 'greetings/greeting.dart' as _izw8z7ou;
@@ -67,6 +68,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_i775ycu8.LocationPing?>,
           _isc.getType<_ikphhjbq.TrustedContact?>,
           _isc.getType<_iv73i78m.User?>,
+          _isc.getType<List<_idlx76g5.TrustedContact>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -164,6 +166,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == _isc.getType<_iv73i78m.User?>()) {
       return (data != null ? _iv73i78m.User.fromJson(data) : null) as T;
+    }
+    if (t == List<_idlx76g5.TrustedContact>) {
+      return (data as List)
+              .map((e) => deserialize<_idlx76g5.TrustedContact>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,

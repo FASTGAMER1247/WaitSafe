@@ -2,8 +2,10 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:serverpod_auth_idp_flutter/serverpod_auth_idp_flutter.dart';
+
 import 'client.dart';
-import 'screens/greetings_screen.dart';
+import 'screens/contacts_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -46,42 +48,25 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  String _pingResult = 'Not pinged yet';
-  bool _loading = false;
-
-  Future<void> _sendPing() async {
-    setState(() => _loading = true);
-    try {
-      final result = await client.ping.ping();
-      setState(() => _pingResult = result);
-    } catch (e) {
-      setState(() => _pingResult = 'Error: $e');
-    } finally {
-      setState(() => _loading = false);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
+    if (client.auth.isAuthenticated) {
+      return ContactsScreen(
+        onSignOut: () async {
+          await client.auth.signOutDevice();
+          if (mounted) setState(() {});
+        },
+      );
+    }
     return Scaffold(
       appBar: AppBar(title: Text(widget.title)),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                ElevatedButton(
-                  onPressed: _loading ? null : _sendPing,
-                  child: const Text('Ping Server'),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(_pingResult)),
-              ],
-            ),
-          ),
-          const Expanded(child: GreetingsScreen()),
-        ],
+      body: Center(
+        child: SignInWidget(
+          client: client,
+          onAuthenticated: () {
+            if (mounted) setState(() {});
+          },
+        ),
       ),
     );
   }

@@ -19,6 +19,7 @@ import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:waitsafe_client/src/protocol/greetings/greeting.dart'
     as _izlh3qnw;
+import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'protocol.dart' as _il2as5qe;
 
 /// By extending [EmailOtpIdpBaseEndpoint], the email identity provider
@@ -352,6 +353,45 @@ class EndpointJwtRefresh extends _iacc.EndpointRefreshJwtTokens {
       );
 }
 
+/// Manages [TrustedContact] records for the authenticated user.
+/// {@category Endpoint}
+class EndpointContact extends _isc.EndpointRef {
+  EndpointContact(_isc.EndpointCaller caller) : super(caller);
+
+  @override
+  String get name => 'contact';
+
+  /// Adds a trusted contact for the authenticated user.
+  _ida.Future<_idlx76g5.TrustedContact> add(
+    String name,
+    String email, {
+    String? phone,
+  }) => caller.callServerEndpoint<_idlx76g5.TrustedContact>(
+    'contact',
+    'add',
+    {
+      'name': name,
+      'email': email,
+      'phone': phone,
+    },
+  );
+
+  /// Lists all trusted contacts owned by the authenticated user.
+  _ida.Future<List<_idlx76g5.TrustedContact>> list() =>
+      caller.callServerEndpoint<List<_idlx76g5.TrustedContact>>(
+        'contact',
+        'list',
+        {},
+      );
+
+  /// Removes a trusted contact owned by the authenticated user.
+  _ida.Future<bool> remove(int contactId) => caller.callServerEndpoint<bool>(
+    'contact',
+    'remove',
+    {'contactId': contactId},
+  );
+}
+
 /// {@category Endpoint}
 class EndpointPing extends _isc.EndpointRef {
   EndpointPing(_isc.EndpointCaller caller) : super(caller);
@@ -433,6 +473,8 @@ class Client extends _isc.ServerpodClientShared {
 
   late final EndpointJwtRefresh jwtRefresh = EndpointJwtRefresh(this);
 
+  late final EndpointContact contact = EndpointContact(this);
+
   late final EndpointPing ping = EndpointPing(this);
 
   late final EndpointGreeting greeting = EndpointGreeting(this);
@@ -443,6 +485,7 @@ class Client extends _isc.ServerpodClientShared {
   Map<String, _isc.EndpointRef> get endpointRefLookup => {
     'emailIdp': emailIdp,
     'jwtRefresh': jwtRefresh,
+    'contact': contact,
     'ping': ping,
     'greeting': greeting,
   };

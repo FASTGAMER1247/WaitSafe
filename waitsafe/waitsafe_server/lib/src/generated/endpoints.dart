@@ -18,6 +18,7 @@ import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
 import 'package:waitsafe_server/src/generated/future_calls.dart' as _i8rkina4;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
+import '../endpoints/contact_endpoint.dart' as _iioqm6zp;
 import '../endpoints/ping_endpoint.dart' as _iyjcfifr;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
 export 'future_calls.dart' show ServerpodFutureCallsGetter;
@@ -45,6 +46,12 @@ class Endpoints extends _is.EndpointDispatch {
         ..initialize(
           server,
           'jwtRefresh',
+          null,
+        ),
+      'contact': _iioqm6zp.ContactEndpoint()
+        ..initialize(
+          server,
+          'contact',
           null,
         ),
       'ping': _iyjcfifr.PingEndpoint()
@@ -351,6 +358,72 @@ class Endpoints extends _is.EndpointDispatch {
                         session,
                         refreshToken: params['refreshToken'],
                       ),
+        ),
+      },
+    );
+    connectors['contact'] = _is.EndpointConnector(
+      name: 'contact',
+      endpoint: endpoints['contact']!,
+      methodConnectors: {
+        'add': _is.MethodConnector(
+          name: 'add',
+          params: {
+            'name': _is.ParameterDescription(
+              name: 'name',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'email': _is.ParameterDescription(
+              name: 'email',
+              type: _is.getType<String>(),
+              nullable: false,
+            ),
+            'phone': _is.ParameterDescription(
+              name: 'phone',
+              type: _is.getType<String?>(),
+              nullable: true,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['contact'] as _iioqm6zp.ContactEndpoint).add(
+                    session,
+                    params['name'],
+                    params['email'],
+                    phone: params['phone'],
+                  ),
+        ),
+        'list': _is.MethodConnector(
+          name: 'list',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['contact'] as _iioqm6zp.ContactEndpoint)
+                  .list(session),
+        ),
+        'remove': _is.MethodConnector(
+          name: 'remove',
+          params: {
+            'contactId': _is.ParameterDescription(
+              name: 'contactId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async =>
+                  (endpoints['contact'] as _iioqm6zp.ContactEndpoint).remove(
+                    session,
+                    params['contactId'],
+                  ),
         ),
       },
     );
