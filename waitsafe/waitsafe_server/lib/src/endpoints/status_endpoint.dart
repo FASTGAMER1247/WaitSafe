@@ -49,6 +49,19 @@ class StatusEndpoint extends Endpoint {
     return await _requireAuthorizedJourney(session, journeyId);
   }
 
+  /// Returns the latest [LocationPing] for [journeyId] if authorized.
+  Future<LocationPing?> getLatestLocation(
+    Session session,
+    int journeyId,
+  ) async {
+    await _requireAuthorizedJourney(session, journeyId);
+    return await LocationPing.db.findFirstRow(
+      session,
+      where: (p) => p.journeyId.equals(journeyId),
+      orderBy: (p) => p.recordedAt.desc(),
+    );
+  }
+
   /// Streams live [Journey] state updates to an authorized watcher.
   Stream<Journey> watch(Session session, int journeyId) async* {
     var current = await _requireAuthorizedJourney(session, journeyId);

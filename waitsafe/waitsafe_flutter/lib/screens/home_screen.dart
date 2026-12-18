@@ -4,6 +4,7 @@ import 'package:waitsafe_client/waitsafe_client.dart';
 
 import '../client.dart';
 import 'active_journey_screen.dart';
+import 'contact_status_screen.dart';
 import 'contacts_screen.dart';
 import 'new_journey_screen.dart';
 import 'settings_screen.dart';
@@ -44,6 +45,39 @@ class _HomeScreenState extends State<HomeScreen> {
       setState(() => _error = 'Failed to load status: $e');
     } finally {
       if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  Future<void> _promptWatchJourney() async {
+    final idCtrl = TextEditingController();
+    final journeyId = await showDialog<int>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Watch Journey Status'),
+        content: TextField(
+          controller: idCtrl,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(labelText: 'Journey ID'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(ctx, int.tryParse(idCtrl.text.trim())),
+            child: const Text('Watch'),
+          ),
+        ],
+      ),
+    );
+    if (journeyId != null && mounted) {
+      await Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ContactStatusScreen(journeyId: journeyId),
+        ),
+      );
     }
   }
 
@@ -142,6 +176,12 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
+                  ),
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.visibility_outlined),
+                    label: const Text('Watch Journey Status'),
+                    onPressed: _promptWatchJourney,
                   ),
                   const Spacer(),
                   ElevatedButton.icon(

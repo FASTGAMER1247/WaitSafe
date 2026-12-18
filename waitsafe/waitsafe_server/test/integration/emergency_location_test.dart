@@ -1,7 +1,5 @@
-import 'package:serverpod/serverpod.dart';
 import 'package:test/test.dart';
 import 'package:waitsafe_server/src/endpoints/emergency_endpoint.dart';
-import 'package:waitsafe_server/src/generated/protocol.dart';
 import 'package:waitsafe_server/src/services/email_alert_service.dart';
 
 import 'test_tools/serverpod_test_tools.dart';

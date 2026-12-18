@@ -531,13 +531,6 @@ class EndpointPing extends _isc.EndpointRef {
     'ping',
     {},
   );
-
-  _ida.Future<String> scheduleFutureCallTest() =>
-      caller.callServerEndpoint<String>(
-        'ping',
-        'scheduleFutureCallTest',
-        {},
-      );
 }
 
 /// Authorised journey status & streaming endpoint (F4).
@@ -553,6 +546,14 @@ class EndpointStatus extends _isc.EndpointRef {
       caller.callServerEndpoint<_ictmastg.Journey>(
         'status',
         'getSnapshot',
+        {'journeyId': journeyId},
+      );
+
+  /// Returns the latest [LocationPing] for [journeyId] if authorized.
+  _ida.Future<_itd9arpx.LocationPing?> getLatestLocation(int journeyId) =>
+      caller.callServerEndpoint<_itd9arpx.LocationPing?>(
+        'status',
+        'getLatestLocation',
         {'journeyId': journeyId},
       );
 

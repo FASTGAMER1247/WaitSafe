@@ -15,7 +15,6 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
     as _iacs;
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
-import 'package:waitsafe_server/src/generated/future_calls.dart' as _i8rkina4;
 import '../auth/email_idp_endpoint.dart' as _iuc1hd5t;
 import '../auth/jwt_refresh_endpoint.dart' as _inwq3ztq;
 import '../endpoints/contact_endpoint.dart' as _iioqm6zp;
@@ -25,7 +24,6 @@ import '../endpoints/location_endpoint.dart' as _iu1rtxjg;
 import '../endpoints/ping_endpoint.dart' as _iyjcfifr;
 import '../endpoints/status_endpoint.dart' as _iv1cbiab;
 import '../greetings/greeting_endpoint.dart' as _il624ik7;
-export 'future_calls.dart' show ServerpodFutureCallsGetter;
 
 class Endpoints extends _is.EndpointDispatch {
   @override
@@ -690,16 +688,6 @@ class Endpoints extends _is.EndpointDispatch {
               ) async =>
                   (endpoints['ping'] as _iyjcfifr.PingEndpoint).ping(session),
         ),
-        'scheduleFutureCallTest': _is.MethodConnector(
-          name: 'scheduleFutureCallTest',
-          params: {},
-          call:
-              (
-                _is.Session session,
-                Map<String, dynamic> params,
-              ) async => (endpoints['ping'] as _iyjcfifr.PingEndpoint)
-                  .scheduleFutureCallTest(session),
-        ),
       },
     );
     connectors['status'] = _is.EndpointConnector(
@@ -721,6 +709,25 @@ class Endpoints extends _is.EndpointDispatch {
                 Map<String, dynamic> params,
               ) async =>
                   (endpoints['status'] as _iv1cbiab.StatusEndpoint).getSnapshot(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
+        'getLatestLocation': _is.MethodConnector(
+          name: 'getLatestLocation',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['status'] as _iv1cbiab.StatusEndpoint)
+                  .getLatestLocation(
                     session,
                     params['journeyId'],
                   ),
@@ -773,10 +780,5 @@ class Endpoints extends _is.EndpointDispatch {
         ),
       },
     );
-  }
-
-  @override
-  _is.FutureCallDispatch? get futureCalls {
-    return _i8rkina4.FutureCalls();
   }
 }

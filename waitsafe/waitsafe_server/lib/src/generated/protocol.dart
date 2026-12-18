@@ -21,8 +21,6 @@ import 'package:waitsafe_server/src/generated/trusted_contact.dart'
     as _ieph6xy2;
 import 'alert_event.dart' as _i52c55ru;
 import 'check_in.dart' as _if7ha0eo;
-import 'future_calls_generated_models/test_future_call_log_ping_model.dart'
-    as _ifs03lxd;
 import 'greetings/greeting.dart' as _izw8z7ou;
 import 'journey.dart' as _iuh01ynj;
 import 'journey_contact.dart' as _iyg3o1ta;
@@ -55,7 +53,6 @@ class Protocol extends _is.DatabaseSerializationManager
         types: const [
           _is.getType<_i52c55ru.AlertEvent>,
           _is.getType<_if7ha0eo.CheckIn>,
-          _is.getType<_ifs03lxd.TestFutureCallLogPingModel>,
           _is.getType<_izw8z7ou.Greeting>,
           _is.getType<_iuh01ynj.Journey>,
           _is.getType<_iyg3o1ta.JourneyContact>,
@@ -65,7 +62,6 @@ class Protocol extends _is.DatabaseSerializationManager
           _is.getType<_iv73i78m.User>,
           _is.getType<_i52c55ru.AlertEvent?>,
           _is.getType<_if7ha0eo.CheckIn?>,
-          _is.getType<_ifs03lxd.TestFutureCallLogPingModel?>,
           _is.getType<_izw8z7ou.Greeting?>,
           _is.getType<_iuh01ynj.Journey?>,
           _is.getType<_iyg3o1ta.JourneyContact?>,
@@ -84,7 +80,6 @@ class Protocol extends _is.DatabaseSerializationManager
         classNames: const [
           'AlertEvent',
           'CheckIn',
-          'TestFutureCallLogPingModel',
           'Greeting',
           'Journey',
           'JourneyContact',
@@ -634,9 +629,6 @@ class Protocol extends _is.DatabaseSerializationManager
     if (t == _if7ha0eo.CheckIn) {
       return _if7ha0eo.CheckIn.fromJson(data) as T;
     }
-    if (t == _ifs03lxd.TestFutureCallLogPingModel) {
-      return _ifs03lxd.TestFutureCallLogPingModel.fromJson(data) as T;
-    }
     if (t == _izw8z7ou.Greeting) {
       return _izw8z7ou.Greeting.fromJson(data) as T;
     }
@@ -663,12 +655,6 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (t == _is.getType<_if7ha0eo.CheckIn?>()) {
       return (data != null ? _if7ha0eo.CheckIn.fromJson(data) : null) as T;
-    }
-    if (t == _is.getType<_ifs03lxd.TestFutureCallLogPingModel?>()) {
-      return (data != null
-              ? _ifs03lxd.TestFutureCallLogPingModel.fromJson(data)
-              : null)
-          as T;
     }
     if (t == _is.getType<_izw8z7ou.Greeting?>()) {
       return (data != null ? _izw8z7ou.Greeting.fromJson(data) : null) as T;
@@ -719,7 +705,6 @@ class Protocol extends _is.DatabaseSerializationManager
     return switch (type) {
       _i52c55ru.AlertEvent => 'AlertEvent',
       _if7ha0eo.CheckIn => 'CheckIn',
-      _ifs03lxd.TestFutureCallLogPingModel => 'TestFutureCallLogPingModel',
       _izw8z7ou.Greeting => 'Greeting',
       _iuh01ynj.Journey => 'Journey',
       _iyg3o1ta.JourneyContact => 'JourneyContact',
@@ -745,8 +730,6 @@ class Protocol extends _is.DatabaseSerializationManager
         return 'AlertEvent';
       case _if7ha0eo.CheckIn():
         return 'CheckIn';
-      case _ifs03lxd.TestFutureCallLogPingModel():
-        return 'TestFutureCallLogPingModel';
       case _izw8z7ou.Greeting():
         return 'Greeting';
       case _iuh01ynj.Journey():
@@ -792,9 +775,6 @@ class Protocol extends _is.DatabaseSerializationManager
     }
     if (dataClassName == 'CheckIn') {
       return deserialize<_if7ha0eo.CheckIn>(data['data']);
-    }
-    if (dataClassName == 'TestFutureCallLogPingModel') {
-      return deserialize<_ifs03lxd.TestFutureCallLogPingModel>(data['data']);
     }
     if (dataClassName == 'Greeting') {
       return deserialize<_izw8z7ou.Greeting>(data['data']);

@@ -19,9 +19,6 @@ import 'package:serverpod_auth_core_server/serverpod_auth_core_server.dart'
 import 'package:serverpod_auth_idp_server/serverpod_auth_idp_server.dart'
     as _iais;
 import 'package:serverpod_test/serverpod_test.dart' as _ist;
-import 'package:waitsafe_server/src/generated/future_calls.dart' as _i8rkina4;
-import 'package:waitsafe_server/src/generated/future_calls_generated_models/test_future_call_log_ping_model.dart'
-    as _i0jm6t64;
 import 'package:waitsafe_server/src/generated/greetings/greeting.dart'
     as _iqsffyht;
 import 'package:waitsafe_server/src/generated/journey.dart' as _i28xvvec;
@@ -161,8 +158,6 @@ void withServerpod(
 }
 
 class TestEndpoints {
-  late final futureCalls = _FutureCalls();
-
   late final _EmailIdpEndpoint emailIdp;
 
   late final _JwtRefreshEndpoint jwtRefresh;
@@ -226,10 +221,6 @@ class _InternalTestEndpoints extends TestEndpoints
       serializationManager,
     );
   }
-}
-
-class _FutureCalls {
-  late final test = _TestFutureCall();
 }
 
 class _EmailIdpEndpoint {
@@ -1134,36 +1125,6 @@ class _PingEndpoint {
       }
     });
   }
-
-  _ida.Future<String> scheduleFutureCallTest(
-    _ist.TestSessionBuilder sessionBuilder,
-  ) async {
-    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
-      var _localUniqueSession =
-          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
-            endpoint: 'ping',
-            method: 'scheduleFutureCallTest',
-          );
-      try {
-        var _localCallContext = await _endpointDispatch.getMethodCallContext(
-          createSessionCallback: (_) => _localUniqueSession,
-          endpointPath: 'ping',
-          methodName: 'scheduleFutureCallTest',
-          parameters: _ist.testObjectToJson({}),
-          serializationManager: _serializationManager,
-        );
-        var _localReturnValue =
-            await (_localCallContext.method.call(
-                  _localUniqueSession,
-                  _localCallContext.arguments,
-                )
-                as _ida.Future<String>);
-        return _localReturnValue;
-      } finally {
-        await _localUniqueSession.close();
-      }
-    });
-  }
 }
 
 class _StatusEndpoint {
@@ -1200,6 +1161,37 @@ class _StatusEndpoint {
                   _localCallContext.arguments,
                 )
                 as _ida.Future<_i28xvvec.Journey>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iwa7q8zi.LocationPing?> getLatestLocation(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'status',
+            method: 'getLatestLocation',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'status',
+          methodName: 'getLatestLocation',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iwa7q8zi.LocationPing?>);
         return _localReturnValue;
       } finally {
         await _localUniqueSession.close();
@@ -1279,24 +1271,5 @@ class _GreetingEndpoint {
         await _localUniqueSession.close();
       }
     });
-  }
-}
-
-class _TestFutureCall {
-  Future<void> logPing(
-    _ist.TestSessionBuilder sessionBuilder,
-    String message,
-  ) async {
-    var object = _i0jm6t64.TestFutureCallLogPingModel(message: message);
-    var _localUniqueSession =
-        (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild();
-    try {
-      await _i8rkina4.TestLogPingFutureCall().invoke(
-        _localUniqueSession,
-        object,
-      );
-    } finally {
-      await _localUniqueSession.close();
-    }
   }
 }
