@@ -1,8 +1,10 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../auth/auth_helper.dart';
+import '../domain/deadline_checker.dart';
 import '../domain/journey_state_machine.dart';
 import '../generated/protocol.dart';
+import '../services/email_alert_service.dart';
 
 /// Server-side journey lifecycle endpoint (F1).
 class JourneyEndpoint extends Endpoint {
@@ -103,8 +105,9 @@ class JourneyEndpoint extends Endpoint {
   /// Confirms the traveller is safe from [CHECKIN_DUE], [GRACE], or [ALERTED].
   Future<Journey> confirmSafe(Session session, int journeyId) async {
     final journey = await _requireOwnedJourney(session, journeyId);
+    final wasAlerted = journey.state == JourneyState.ALERTED;
     final now = DateTime.now().toUtc();
-    final event = journey.state == JourneyState.ALERTED
+    final event = wasAlerted
         ? JourneyEvent.confirmSafeOrArrive
         : JourneyEvent.confirmSafe;
     final nextState = JourneyStateMachine.transition(journey.state, event);
@@ -119,14 +122,28 @@ class JourneyEndpoint extends Endpoint {
         Duration(seconds: journey.checkInIntervalSeconds),
       );
     }
-    return await Journey.db.updateRow(session, journey);
+    final updated = await Journey.db.updateRow(session, journey);
+    if (wasAlerted) {
+      final alert = await DeadlineChecker.recordAlertEventIdempotent(
+        session,
+        journeyId: updated.id!,
+        type: 'marked_safe',
+        deadlineKey: now.toIso8601String(),
+        sentAt: now,
+      );
+      if (alert != null) {
+        await AlertDeliveryService.deliverAlertEvent(session, alert);
+      }
+    }
+    return updated;
   }
 
   /// Marks the journey as [JourneyState.ARRIVED].
   Future<Journey> arrive(Session session, int journeyId) async {
     final journey = await _requireOwnedJourney(session, journeyId);
+    final wasAlerted = journey.state == JourneyState.ALERTED;
     final now = DateTime.now().toUtc();
-    final event = journey.state == JourneyState.ALERTED
+    final event = wasAlerted
         ? JourneyEvent.confirmSafeOrArrive
         : JourneyEvent.arrive;
     final nextState = JourneyStateMachine.transition(journey.state, event);
@@ -135,7 +152,20 @@ class JourneyEndpoint extends Endpoint {
     journey.endedAt = now;
     journey.nextDeadlineAt = null;
     journey.updatedAt = now;
-    return await Journey.db.updateRow(session, journey);
+    final updated = await Journey.db.updateRow(session, journey);
+    if (wasAlerted) {
+      final alert = await DeadlineChecker.recordAlertEventIdempotent(
+        session,
+        journeyId: updated.id!,
+        type: 'marked_safe',
+        deadlineKey: now.toIso8601String(),
+        sentAt: now,
+      );
+      if (alert != null) {
+        await AlertDeliveryService.deliverAlertEvent(session, alert);
+      }
+    }
+    return updated;
   }
 
   /// Cancels the journey ([JourneyState.CANCELLED]).

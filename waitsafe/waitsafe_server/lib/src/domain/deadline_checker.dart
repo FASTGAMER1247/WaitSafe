@@ -1,6 +1,7 @@
 import 'package:serverpod/serverpod.dart';
 
 import '../generated/protocol.dart';
+import '../services/email_alert_service.dart';
 import 'journey_state_machine.dart';
 
 /// Plan B deadline processor: checks overdue journeys against `nextDeadlineAt`
@@ -14,6 +15,7 @@ class DeadlineChecker {
   static Future<int> processOverdueJourneys(
     Session session, {
     DateTime? nowOverride,
+    EmailSender? emailSender,
   }) async {
     final now = (nowOverride ?? DateTime.now()).toUtc();
     final activeStates = {
@@ -34,6 +36,7 @@ class DeadlineChecker {
         session,
         candidate.id!,
         nowOverride: now,
+        emailSender: emailSender,
       );
       if (changed) transitioned++;
     }
@@ -46,6 +49,7 @@ class DeadlineChecker {
     Session session,
     int journeyId, {
     DateTime? nowOverride,
+    EmailSender? emailSender,
   }) async {
     final journey = await Journey.db.findById(session, journeyId);
     if (journey == null) return false;
@@ -70,13 +74,20 @@ class DeadlineChecker {
         journey.nextDeadlineAt = null;
         journey.updatedAt = now;
         await Journey.db.updateRow(session, journey);
-        await recordAlertEventIdempotent(
+        final alert = await recordAlertEventIdempotent(
           session,
           journeyId: journey.id!,
           type: 'eta_overdue',
           deadlineKey: journey.etaAt.toUtc().toIso8601String(),
           sentAt: now,
         );
+        if (alert != null) {
+          await AlertDeliveryService.deliverAlertEvent(
+            session,
+            alert,
+            sender: emailSender,
+          );
+        }
         return true;
       }
     }
@@ -124,13 +135,20 @@ class DeadlineChecker {
       journey.nextDeadlineAt = null;
       journey.updatedAt = now;
       await Journey.db.updateRow(session, journey);
-      await recordAlertEventIdempotent(
+      final alert = await recordAlertEventIdempotent(
         session,
         journeyId: journey.id!,
         type: 'missed_checkin',
         deadlineKey: deadline.toIso8601String(),
         sentAt: now,
       );
+      if (alert != null) {
+        await AlertDeliveryService.deliverAlertEvent(
+          session,
+          alert,
+          sender: emailSender,
+        );
+      }
       return true;
     }
 

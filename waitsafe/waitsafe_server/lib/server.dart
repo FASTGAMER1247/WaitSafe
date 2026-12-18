@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:serverpod_auth_idp_server/core.dart';
@@ -5,6 +6,7 @@ import 'package:serverpod_auth_idp_server/providers/email.dart';
 import 'package:serverpod_cloud_storage/serverpod_cloud_storage.dart';
 
 import 'src/cache_busting.dart';
+import 'src/domain/deadline_checker.dart';
 import 'src/generated/serverpod.dart';
 import 'src/web/routes/app_config_route.dart';
 
@@ -102,4 +104,19 @@ void run(List<String> args) async {
 
   // Start the server.
   await pod.start();
+
+  // Plan B: periodic in-server deadline checker (runs every 15s while alive).
+  Timer.periodic(const Duration(seconds: 15), (_) async {
+    final session = await pod.createSession();
+    try {
+      await DeadlineChecker.processOverdueJourneys(session);
+    } catch (e) {
+      session.log(
+        '[PlanB] Deadline check failed: $e',
+        level: LogLevel.error,
+      );
+    } finally {
+      await session.close();
+    }
+  });
 }
