@@ -3,33 +3,34 @@
 > Living document. Update it at the END of every session (see "Update protocol").
 > Facts are labelled **VERIFIED** (you ran or read it this session), **INFERRED**, or **UNKNOWN**.
 
-**Last updated:** 2026-12-20 | **Phase:** 11, Review & Hardening (ready for Cloud deploy & submit) | **Stage:** prototype (alert path held to Active rigour)
+**Last updated:** 2026-12-20 | **Phase:** 12, Deploy & Submit | **Stage:** prototype (alert path held to Active rigour)
 **Deadline:** submit by 2026-12-26 (window opens 2026-12-20). Aim to submit on the 25th or early on the 26th.
 
 ## 1. Snapshot
 | Item | Status |
 |---|---|
 | Idea chosen (WaitSafe) | Done |
-| PRD v1 | Done (draft, open questions remain) |
+| PRD v1 | Done |
 | Tech stack doc | Done |
 | AGENTS.md / GEMINI.md | Done |
 | Hackathon registration | UNKNOWN, owner to confirm |
 | Followed Flutter Gwalior on all socials | UNKNOWN, owner to confirm (mandatory) |
 | Serverpod project created | Done (`serverpod_cli 4.2.0`) |
-| Serverpod Cloud hello-world deployed | Done (`https://waitsafe.api.serverpod.space/`), redeploy pending to fix Android `404`s |
+| Serverpod Cloud deployed | **Done & verified** (`https://waitsafe.api.serverpod.space/`) |
 | Future calls confirmed working on my Cloud plan | **FAILED** on Starter plan (`Bad state: FutureCalls is not initialized.`) — **Plan B active** (15s periodic DB check in `server.dart`) |
-| App code (F1–F5) | Complete (models, migrations, endpoints, domain logic, Flutter screens, polish in `f03c76b`) |
+| App code (F1–F5 + 13/13 Quiet Luxury screens) | **Complete** (tested end-to-end on Android phone against Serverpod Cloud) |
+| Root `README.md` & submission pack | Done |
 
 ## 2. Milestones
 | Date | Milestone | Status |
 |---|---|---|
-| 18-19 Dec | Register, follow socials, create Serverpod project, tutorial, resolve open questions | Done (registration/socials to confirm) |
-| 20 Dec | Hello-world backend on Serverpod Cloud; test one future call | Done (Future Calls unavailable on Starter; Plan B active) |
+| 18-19 Dec | Register, follow socials, create Serverpod project, tutorial, resolve open questions | Done (owner to confirm registration/socials) |
+| 20 Dec | Hello-world backend on Serverpod Cloud; test one future call | Done (Plan B active) |
 | 21-22 Dec | Auth, models, contacts, journey mode, core screens | Done |
 | 23 Dec | Check-in workflow, grace period, alert workflow (Plan B `DeadlineChecker`) | Done |
 | 24 Dec | Emergency share, contact status view, streaming | Done |
-| 25 Dec | Polish, real-device test, demo mode, demo video | In progress (code polish done; Cloud redeploy & real-device test next) |
-| 26 Dec | Final deploy, README, submit early | Pending |
+| 25 Dec | Polish, real-device test, demo mode, demo video | Done on Android device; record 60s demo video next |
+| 26 Dec | Final deploy, README, submit early | Ready to submit |
 
 ## 3. Feature progress
 | Feature | Priority | Status | Tests | Notes |

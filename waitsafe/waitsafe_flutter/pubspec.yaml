@@ -41,8 +41,20 @@ dev_dependencies:
   flutter_driver:
     sdk: flutter
   flutter_lints: '>=3.0.0 <7.0.0'
+  flutter_launcher_icons: ^0.14.3
   flutter_test:
     sdk: flutter
+
+flutter_launcher_icons:
+  android: true
+  image_path: "assets/icon/waitsafe_icon.png"
+  adaptive_icon_background: "#233ED9"
+  adaptive_icon_foreground: "assets/icon/waitsafe_icon.png"
+  web:
+    generate: true
+    image_path: "assets/icon/waitsafe_icon.png"
+    background_color: "#233ED9"
+    theme_color: "#233ED9"
 
 dependency_overrides:
   flutter_secure_storage: ^10.0.0
