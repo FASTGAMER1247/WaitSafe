@@ -16,6 +16,7 @@ import 'package:serverpod_auth_core_client/serverpod_auth_core_client.dart'
 import 'package:serverpod_auth_idp_client/serverpod_auth_idp_client.dart'
     as _iaic;
 import 'package:serverpod_client/serverpod_client.dart' as _isc;
+import 'package:waitsafe_client/src/protocol/journey.dart' as _ictmastg;
 import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'alert_event.dart' as _i52c55ru;
 import 'check_in.dart' as _if7ha0eo;
@@ -23,6 +24,7 @@ import 'greetings/greeting.dart' as _izw8z7ou;
 import 'journey.dart' as _iuh01ynj;
 import 'journey_contact.dart' as _iyg3o1ta;
 import 'journey_state.dart' as _igvmqn6e;
+import 'journey_timeline.dart' as _ir5nwph5;
 import 'location_ping.dart' as _i775ycu8;
 import 'trusted_contact.dart' as _ikphhjbq;
 import 'user.dart' as _iv73i78m;
@@ -32,6 +34,7 @@ export 'greetings/greeting.dart';
 export 'journey.dart';
 export 'journey_contact.dart';
 export 'journey_state.dart';
+export 'journey_timeline.dart';
 export 'location_ping.dart';
 export 'trusted_contact.dart';
 export 'user.dart';
@@ -56,6 +59,7 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iuh01ynj.Journey>,
           _isc.getType<_iyg3o1ta.JourneyContact>,
           _isc.getType<_igvmqn6e.JourneyState>,
+          _isc.getType<_ir5nwph5.JourneyTimeline>,
           _isc.getType<_i775ycu8.LocationPing>,
           _isc.getType<_ikphhjbq.TrustedContact>,
           _isc.getType<_iv73i78m.User>,
@@ -65,11 +69,16 @@ class Protocol extends _isc.SerializationManager
           _isc.getType<_iuh01ynj.Journey?>,
           _isc.getType<_iyg3o1ta.JourneyContact?>,
           _isc.getType<_igvmqn6e.JourneyState?>,
+          _isc.getType<_ir5nwph5.JourneyTimeline?>,
           _isc.getType<_i775ycu8.LocationPing?>,
           _isc.getType<_ikphhjbq.TrustedContact?>,
           _isc.getType<_iv73i78m.User?>,
+          _isc.getType<List<_if7ha0eo.CheckIn>>,
+          _isc.getType<List<_i775ycu8.LocationPing>>,
+          _isc.getType<List<_i52c55ru.AlertEvent>>,
           _isc.getType<List<_idlx76g5.TrustedContact>>,
           _isc.getType<List<int>>,
+          _isc.getType<List<_ictmastg.Journey>>,
         ],
         modules: const [
           _iaic.Protocol.new,
@@ -82,6 +91,7 @@ class Protocol extends _isc.SerializationManager
           'Journey',
           'JourneyContact',
           'JourneyState',
+          'JourneyTimeline',
           'LocationPing',
           'TrustedContact',
           'User',
@@ -130,6 +140,9 @@ class Protocol extends _isc.SerializationManager
     if (t == _igvmqn6e.JourneyState) {
       return _igvmqn6e.JourneyState.fromJson(data) as T;
     }
+    if (t == _ir5nwph5.JourneyTimeline) {
+      return _ir5nwph5.JourneyTimeline.fromJson(data) as T;
+    }
     if (t == _i775ycu8.LocationPing) {
       return _i775ycu8.LocationPing.fromJson(data) as T;
     }
@@ -158,6 +171,10 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_igvmqn6e.JourneyState?>()) {
       return (data != null ? _igvmqn6e.JourneyState.fromJson(data) : null) as T;
     }
+    if (t == _isc.getType<_ir5nwph5.JourneyTimeline?>()) {
+      return (data != null ? _ir5nwph5.JourneyTimeline.fromJson(data) : null)
+          as T;
+    }
     if (t == _isc.getType<_i775ycu8.LocationPing?>()) {
       return (data != null ? _i775ycu8.LocationPing.fromJson(data) : null) as T;
     }
@@ -168,6 +185,24 @@ class Protocol extends _isc.SerializationManager
     if (t == _isc.getType<_iv73i78m.User?>()) {
       return (data != null ? _iv73i78m.User.fromJson(data) : null) as T;
     }
+    if (t == List<_if7ha0eo.CheckIn>) {
+      return (data as List)
+              .map((e) => deserialize<_if7ha0eo.CheckIn>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i775ycu8.LocationPing>) {
+      return (data as List)
+              .map((e) => deserialize<_i775ycu8.LocationPing>(e))
+              .toList()
+          as T;
+    }
+    if (t == List<_i52c55ru.AlertEvent>) {
+      return (data as List)
+              .map((e) => deserialize<_i52c55ru.AlertEvent>(e))
+              .toList()
+          as T;
+    }
     if (t == List<_idlx76g5.TrustedContact>) {
       return (data as List)
               .map((e) => deserialize<_idlx76g5.TrustedContact>(e))
@@ -176,6 +211,12 @@ class Protocol extends _isc.SerializationManager
     }
     if (t == List<int>) {
       return (data as List).map((e) => deserialize<int>(e)).toList() as T;
+    }
+    if (t == List<_ictmastg.Journey>) {
+      return (data as List)
+              .map((e) => deserialize<_ictmastg.Journey>(e))
+              .toList()
+          as T;
     }
     final modules = deserializationMetadata.modulesForDeserialization(
       t,
@@ -198,6 +239,7 @@ class Protocol extends _isc.SerializationManager
       _iuh01ynj.Journey => 'Journey',
       _iyg3o1ta.JourneyContact => 'JourneyContact',
       _igvmqn6e.JourneyState => 'JourneyState',
+      _ir5nwph5.JourneyTimeline => 'JourneyTimeline',
       _i775ycu8.LocationPing => 'LocationPing',
       _ikphhjbq.TrustedContact => 'TrustedContact',
       _iv73i78m.User => 'User',
@@ -227,6 +269,8 @@ class Protocol extends _isc.SerializationManager
         return 'JourneyContact';
       case _igvmqn6e.JourneyState():
         return 'JourneyState';
+      case _ir5nwph5.JourneyTimeline():
+        return 'JourneyTimeline';
       case _i775ycu8.LocationPing():
         return 'LocationPing';
       case _ikphhjbq.TrustedContact():
@@ -272,6 +316,9 @@ class Protocol extends _isc.SerializationManager
     }
     if (dataClassName == 'JourneyState') {
       return deserialize<_igvmqn6e.JourneyState>(data['data']);
+    }
+    if (dataClassName == 'JourneyTimeline') {
+      return deserialize<_ir5nwph5.JourneyTimeline>(data['data']);
     }
     if (dataClassName == 'LocationPing') {
       return deserialize<_i775ycu8.LocationPing>(data['data']);

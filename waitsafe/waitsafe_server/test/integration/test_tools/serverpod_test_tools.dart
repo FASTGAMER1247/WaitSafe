@@ -22,6 +22,8 @@ import 'package:serverpod_test/serverpod_test.dart' as _ist;
 import 'package:waitsafe_server/src/generated/greetings/greeting.dart'
     as _iqsffyht;
 import 'package:waitsafe_server/src/generated/journey.dart' as _i28xvvec;
+import 'package:waitsafe_server/src/generated/journey_timeline.dart'
+    as _iuc06sc4;
 import 'package:waitsafe_server/src/generated/location_ping.dart' as _iwa7q8zi;
 import 'package:waitsafe_server/src/generated/trusted_contact.dart'
     as _ieph6xy2;
@@ -1036,6 +1038,68 @@ class _JourneyEndpoint {
       }
     });
   }
+
+  _ida.Future<List<_i28xvvec.Journey>> listRecent(
+    _ist.TestSessionBuilder sessionBuilder, {
+    required int limit,
+  }) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'listRecent',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'listRecent',
+          parameters: _ist.testObjectToJson({'limit': limit}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i28xvvec.Journey>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
+
+  _ida.Future<_iuc06sc4.JourneyTimeline> getTimeline(
+    _ist.TestSessionBuilder sessionBuilder,
+    int journeyId,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'journey',
+            method: 'getTimeline',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'journey',
+          methodName: 'getTimeline',
+          parameters: _ist.testObjectToJson({'journeyId': journeyId}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<_iuc06sc4.JourneyTimeline>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 }
 
 class _LocationEndpoint {
@@ -1136,6 +1200,36 @@ class _StatusEndpoint {
   final _is.EndpointDispatch _endpointDispatch;
 
   final _is.SerializationManager _serializationManager;
+
+  _ida.Future<List<_i28xvvec.Journey>> listWatchingJourneys(
+    _ist.TestSessionBuilder sessionBuilder,
+  ) async {
+    return _ist.callAwaitableFunctionAndHandleExceptions(() async {
+      var _localUniqueSession =
+          (sessionBuilder as _ist.InternalTestSessionBuilder).internalBuild(
+            endpoint: 'status',
+            method: 'listWatchingJourneys',
+          );
+      try {
+        var _localCallContext = await _endpointDispatch.getMethodCallContext(
+          createSessionCallback: (_) => _localUniqueSession,
+          endpointPath: 'status',
+          methodName: 'listWatchingJourneys',
+          parameters: _ist.testObjectToJson({}),
+          serializationManager: _serializationManager,
+        );
+        var _localReturnValue =
+            await (_localCallContext.method.call(
+                  _localUniqueSession,
+                  _localCallContext.arguments,
+                )
+                as _ida.Future<List<_i28xvvec.Journey>>);
+        return _localReturnValue;
+      } finally {
+        await _localUniqueSession.close();
+      }
+    });
+  }
 
   _ida.Future<_i28xvvec.Journey> getSnapshot(
     _ist.TestSessionBuilder sessionBuilder,

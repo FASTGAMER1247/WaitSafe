@@ -5,6 +5,7 @@ import 'package:waitsafe_client/waitsafe_client.dart';
 
 import '../client.dart';
 import '../theme/app_theme.dart';
+import 'contact_status_screen.dart';
 
 /// Trusted Contacts screen with initials avatar cards, Email & Live Stream
 /// channel badges, and a borderless bottom sheet to add a contact.
@@ -19,6 +20,7 @@ class ContactsScreen extends StatefulWidget {
 
 class _ContactsScreenState extends State<ContactsScreen> {
   List<TrustedContact> _contacts = [];
+  List<Journey> _watchingJourneys = [];
   bool _loading = true;
   String? _error;
 
@@ -35,8 +37,17 @@ class _ContactsScreenState extends State<ContactsScreen> {
     });
     try {
       final contacts = await client.contact.list();
+      List<Journey> watching = [];
+      try {
+        watching = await client.status.listWatchingJourneys();
+      } catch (_) {
+        // Non-fatal: older deploys may not expose listWatchingJourneys.
+      }
       if (!mounted) return;
-      setState(() => _contacts = contacts);
+      setState(() {
+        _contacts = contacts;
+        _watchingJourneys = watching;
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'Failed to load contacts: $e');
@@ -239,6 +250,82 @@ class _ContactsScreenState extends State<ContactsScreen> {
                     ),
                     padding: const EdgeInsets.all(AppTheme.spaceOuter),
                     children: [
+                      if (_watchingJourneys.isNotEmpty) ...[
+                        Text(
+                          'WATCH YOUR CONTACTS (${_watchingJourneys.length})',
+                          style: text.labelSmall,
+                        ),
+                        const SizedBox(height: AppTheme.spaceSm),
+                        ..._watchingJourneys.map((j) {
+                          return Padding(
+                            padding: const EdgeInsets.only(
+                              bottom: AppTheme.spaceMd,
+                            ),
+                            child: Card(
+                              color: c.cobaltTint,
+                              child: InkWell(
+                                borderRadius:
+                                    BorderRadius.circular(AppTheme.radiusCard),
+                                onTap: j.id == null
+                                    ? null
+                                    : () {
+                                        HapticFeedback.lightImpact();
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => ContactStatusScreen(
+                                              journeyId: j.id!,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.all(AppTheme.spaceLg),
+                                  child: Row(
+                                    children: [
+                                      Icon(
+                                        Icons.radar_rounded,
+                                        color: c.cobalt,
+                                      ),
+                                      const SizedBox(width: AppTheme.spaceMd),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            Text(
+                                              j.destination,
+                                              style: text.titleMedium?.copyWith(
+                                                color: c.cobaltDeep,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              'LIVE · #${j.id} · ${j.state.name.toUpperCase()}',
+                                              style: AppTheme.tabular(
+                                                text.labelSmall?.copyWith(
+                                                      color: c.cobalt,
+                                                    ) ??
+                                                    const TextStyle(),
+                                              ),
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                      Icon(
+                                        Icons.chevron_right_rounded,
+                                        color: c.cobalt,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }),
+                        const SizedBox(height: AppTheme.spaceMd),
+                      ],
                       Text(
                         '${_contacts.length} SAVED',
                         style: text.labelSmall,

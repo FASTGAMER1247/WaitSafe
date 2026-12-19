@@ -1,0 +1,6 @@
+class: JourneyTimeline
+fields:
+  journey: Journey
+  checkIns: List<CheckIn>
+  locationPings: List<LocationPing>
+  alertEvents: List<AlertEvent>

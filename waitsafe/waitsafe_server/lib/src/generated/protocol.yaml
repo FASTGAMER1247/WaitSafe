@@ -26,11 +26,14 @@ journey:
   - arrive:
   - cancel:
   - getActive:
+  - listRecent:
+  - getTimeline:
 location:
   - ping:
 ping:
   - ping:
 status:
+  - listWatchingJourneys:
   - getSnapshot:
   - getLatestLocation:
   - watch:

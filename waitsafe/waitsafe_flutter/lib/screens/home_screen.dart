@@ -24,6 +24,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _tabIndex = 0;
   Journey? _activeJourney;
+  List<Journey> _recentJourneys = [];
   bool _loading = true;
   bool _demoMode = false;
   bool _sendingEmergency = false;
@@ -42,8 +43,19 @@ class _HomeScreenState extends State<HomeScreen> {
     });
     try {
       final active = await client.journey.getActive();
+      List<Journey> recent = [];
+      try {
+        recent = await client.journey.listRecent(limit: 5);
+      } catch (_) {
+        // Non-fatal: history list can be empty on older server deploys.
+      }
       if (!mounted) return;
-      setState(() => _activeJourney = active);
+      setState(() {
+        _activeJourney = active;
+        _recentJourneys = recent
+            .where((j) => active == null || j.id != active.id)
+            .toList();
+      });
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'Failed to load status: $e');
@@ -469,6 +481,89 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
+                  if (_recentJourneys.isNotEmpty) ...[
+                    const SizedBox(height: AppTheme.spaceSection),
+                    Text('Recent Journeys', style: text.labelSmall),
+                    const SizedBox(height: AppTheme.spaceSm),
+                    ..._recentJourneys.map((j) {
+                      final (badgeColor, badgeBg) = switch (j.state) {
+                        JourneyState.ARRIVED => (c.safe, c.safeTint),
+                        JourneyState.ALERTED => (c.alert, c.alertTint),
+                        JourneyState.GRACE || JourneyState.CHECKIN_DUE => (
+                            c.grace,
+                            c.graceTint,
+                          ),
+                        _ => (c.textSecondary, c.surfaceNested),
+                      };
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: AppTheme.spaceSm),
+                        child: Card(
+                          child: InkWell(
+                            borderRadius:
+                                BorderRadius.circular(AppTheme.radiusCard),
+                            onTap: j.id == null
+                                ? null
+                                : () {
+                                    HapticFeedback.lightImpact();
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) =>
+                                            ContactStatusScreen(journeyId: j.id!),
+                                      ),
+                                    );
+                                  },
+                            child: Padding(
+                              padding: const EdgeInsets.all(AppTheme.spaceLg),
+                              child: Row(
+                                children: [
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          j.destination,
+                                          style: text.titleMedium,
+                                        ),
+                                        const SizedBox(height: 2),
+                                        Text(
+                                          'Journey #${j.id ?? '-'}',
+                                          style: AppTheme.tabular(
+                                            text.bodyMedium ??
+                                                const TextStyle(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 10,
+                                      vertical: 4,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: badgeBg,
+                                      borderRadius: BorderRadius.circular(
+                                        AppTheme.radiusPill,
+                                      ),
+                                    ),
+                                    child: Text(
+                                      j.state.name.toUpperCase(),
+                                      style: text.labelSmall?.copyWith(
+                                        color: badgeColor,
+                                        fontSize: 11,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }),
+                  ],
                   const SizedBox(height: AppTheme.spaceSection),
 
                   // Honest disclaimer

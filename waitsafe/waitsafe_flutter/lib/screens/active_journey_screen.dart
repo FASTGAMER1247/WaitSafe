@@ -28,6 +28,7 @@ class ActiveJourneyScreen extends StatefulWidget {
 
 class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
   late Journey _journey;
+  JourneyTimeline? _timeline;
   Timer? _pingTimer;
   Timer? _tickTimer;
   bool _busy = false;
@@ -37,6 +38,10 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
   void initState() {
     super.initState();
     _journey = widget.initialJourney;
+    if (_journey.state == JourneyState.ALERTED ||
+        _journey.state == JourneyState.ARRIVED) {
+      _loadTimeline();
+    }
     LocationHelper.tryPingServer(journeyId: _journey.id);
     _pingTimer = Timer.periodic(
       const Duration(seconds: 30),
@@ -57,6 +62,18 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
     super.dispose();
   }
 
+  Future<void> _loadTimeline() async {
+    final id = _journey.id;
+    if (id == null) return;
+    try {
+      final tl = await client.journey.getTimeline(id);
+      if (!mounted) return;
+      setState(() => _timeline = tl);
+    } catch (_) {
+      // Non-fatal: summary counts are optional if backend is unreachable.
+    }
+  }
+
   Future<void> _runAction(Future<Journey> Function() action) async {
     HapticFeedback.lightImpact();
     setState(() {
@@ -68,6 +85,11 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
       if (!mounted) return;
       setState(() => _journey = updated);
       widget.onJourneyChanged();
+      if (updated.state == JourneyState.ALERTED ||
+          updated.state == JourneyState.ARRIVED) {
+        await _loadTimeline();
+      }
+      if (!mounted) return;
       if (updated.state == JourneyState.CANCELLED) {
         Navigator.pop(context);
       }
@@ -338,6 +360,42 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
                 style: text.bodyLarge?.copyWith(color: c.textPrimary),
               ),
               const SizedBox(height: AppTheme.spaceSection),
+              if (_timeline != null) ...[
+                Card(
+                  color: c.surfaceContainer,
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('ALERT DELIVERY LOG', style: text.labelSmall),
+                        const SizedBox(height: AppTheme.spaceSm),
+                        if (_timeline!.alertEvents.isEmpty)
+                          Text(
+                            'No alert events recorded yet.',
+                            style: text.bodyMedium,
+                          )
+                        else
+                          ..._timeline!.alertEvents.take(3).map(
+                                (e) => Padding(
+                                  padding: const EdgeInsets.only(
+                                    bottom: AppTheme.spaceXs,
+                                  ),
+                                  child: Text(
+                                    '${e.type.toUpperCase()} · ${e.status} · '
+                                    '${e.sentAt.toUtc().toIso8601String()}',
+                                    style: AppTheme.tabular(
+                                      text.bodyMedium ?? const TextStyle(),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spaceMd),
+              ],
               if (_error != null) ...[
                 Text(
                   _error!,
@@ -430,6 +488,31 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
                 textAlign: TextAlign.center,
                 style: text.bodyLarge?.copyWith(color: c.textSecondary),
               ),
+              if (_timeline != null) ...[
+                const SizedBox(height: AppTheme.spaceSection),
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spaceLg),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        _StatTile(
+                          label: 'CHECK-INS',
+                          value: '${_timeline!.checkIns.length}',
+                        ),
+                        _StatTile(
+                          label: 'PINGS',
+                          value: '${_timeline!.locationPings.length}',
+                        ),
+                        _StatTile(
+                          label: 'ALERTS',
+                          value: '${_timeline!.alertEvents.length}',
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
               const Spacer(),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -446,6 +529,28 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  const _StatTile({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Column(
+      children: [
+        Text(
+          value,
+          style: AppTheme.tabular(text.headlineMedium ?? const TextStyle()),
+        ),
+        const SizedBox(height: 2),
+        Text(label, style: text.labelSmall),
+      ],
     );
   }
 }

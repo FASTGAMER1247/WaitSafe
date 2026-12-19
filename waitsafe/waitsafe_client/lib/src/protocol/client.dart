@@ -20,6 +20,8 @@ import 'package:serverpod_client/serverpod_client.dart' as _isc;
 import 'package:waitsafe_client/src/protocol/greetings/greeting.dart'
     as _izlh3qnw;
 import 'package:waitsafe_client/src/protocol/journey.dart' as _ictmastg;
+import 'package:waitsafe_client/src/protocol/journey_timeline.dart'
+    as _izumhn64;
 import 'package:waitsafe_client/src/protocol/location_ping.dart' as _itd9arpx;
 import 'package:waitsafe_client/src/protocol/trusted_contact.dart' as _idlx76g5;
 import 'protocol.dart' as _il2as5qe;
@@ -491,6 +493,23 @@ class EndpointJourney extends _isc.EndpointRef {
         'getActive',
         {},
       );
+
+  /// Returns the authenticated user's recent journeys ordered newest-first.
+  _ida.Future<List<_ictmastg.Journey>> listRecent({required int limit}) =>
+      caller.callServerEndpoint<List<_ictmastg.Journey>>(
+        'journey',
+        'listRecent',
+        {'limit': limit},
+      );
+
+  /// Returns the check-ins, location pings, and alert events for [journeyId]
+  /// if the caller is the journey owner or an authorized trusted contact.
+  _ida.Future<_izumhn64.JourneyTimeline> getTimeline(int journeyId) =>
+      caller.callServerEndpoint<_izumhn64.JourneyTimeline>(
+        'journey',
+        'getTimeline',
+        {'journeyId': journeyId},
+      );
 }
 
 /// Foreground location ping endpoint (F3).
@@ -540,6 +559,15 @@ class EndpointStatus extends _isc.EndpointRef {
 
   @override
   String get name => 'status';
+
+  /// Returns active (non-terminal) journeys where the signed-in user's email
+  /// is listed as a trusted contact.
+  _ida.Future<List<_ictmastg.Journey>> listWatchingJourneys() =>
+      caller.callServerEndpoint<List<_ictmastg.Journey>>(
+        'status',
+        'listWatchingJourneys',
+        {},
+      );
 
   /// Returns a single authorized snapshot of [journeyId].
   _ida.Future<_ictmastg.Journey> getSnapshot(int journeyId) =>

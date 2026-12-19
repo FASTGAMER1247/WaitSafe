@@ -44,6 +44,41 @@ class StatusEndpoint extends Endpoint {
     throw Exception('Journey not found or access denied.');
   }
 
+  /// Returns active (non-terminal) journeys where the signed-in user's email
+  /// is listed as a trusted contact.
+  Future<List<Journey>> listWatchingJourneys(Session session) async {
+    final user = await AuthHelper.requireUser(session);
+    final userEmail = user.email.trim().toLowerCase();
+    if (userEmail.isEmpty) return [];
+
+    final contacts = await TrustedContact.db.find(
+      session,
+      where: (c) => c.email.equals(userEmail),
+    );
+    if (contacts.isEmpty) return [];
+
+    final contactIds = contacts
+        .map((c) => c.id)
+        .whereType<int>()
+        .toSet();
+    if (contactIds.isEmpty) return [];
+
+    final links = await JourneyContact.db.find(
+      session,
+      where: (jc) => jc.contactId.inSet(contactIds),
+    );
+    if (links.isEmpty) return [];
+
+    final journeyIds = links.map((l) => l.journeyId).toSet();
+    return await Journey.db.find(
+      session,
+      where: (j) =>
+          j.id.inSet(journeyIds) &
+          j.state.inSet(JourneyStateMachine.nonTerminalStates.toSet()),
+      orderBy: (j) => j.updatedAt.desc(),
+    );
+  }
+
   /// Returns a single authorized snapshot of [journeyId].
   Future<Journey> getSnapshot(Session session, int journeyId) async {
     return await _requireAuthorizedJourney(session, journeyId);

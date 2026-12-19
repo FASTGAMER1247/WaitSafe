@@ -629,6 +629,44 @@ class Endpoints extends _is.EndpointDispatch {
               ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
                   .getActive(session),
         ),
+        'listRecent': _is.MethodConnector(
+          name: 'listRecent',
+          params: {
+            'limit': _is.ParameterDescription(
+              name: 'limit',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
+                  .listRecent(
+                    session,
+                    limit: params['limit'],
+                  ),
+        ),
+        'getTimeline': _is.MethodConnector(
+          name: 'getTimeline',
+          params: {
+            'journeyId': _is.ParameterDescription(
+              name: 'journeyId',
+              type: _is.getType<int>(),
+              nullable: false,
+            ),
+          },
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['journey'] as _iks3ljmx.JourneyEndpoint)
+                  .getTimeline(
+                    session,
+                    params['journeyId'],
+                  ),
+        ),
       },
     );
     connectors['location'] = _is.EndpointConnector(
@@ -694,6 +732,16 @@ class Endpoints extends _is.EndpointDispatch {
       name: 'status',
       endpoint: endpoints['status']!,
       methodConnectors: {
+        'listWatchingJourneys': _is.MethodConnector(
+          name: 'listWatchingJourneys',
+          params: {},
+          call:
+              (
+                _is.Session session,
+                Map<String, dynamic> params,
+              ) async => (endpoints['status'] as _iv1cbiab.StatusEndpoint)
+                  .listWatchingJourneys(session),
+        ),
         'getSnapshot': _is.MethodConnector(
           name: 'getSnapshot',
           params: {

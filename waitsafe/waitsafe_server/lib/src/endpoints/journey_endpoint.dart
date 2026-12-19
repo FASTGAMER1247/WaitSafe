@@ -195,6 +195,86 @@ class JourneyEndpoint extends Endpoint {
     );
   }
 
+  /// Returns the authenticated user's recent journeys ordered newest-first.
+  Future<List<Journey>> listRecent(
+    Session session, {
+    int limit = 10,
+  }) async {
+    final user = await AuthHelper.requireUser(session);
+    final safeLimit = limit.clamp(1, 50);
+    return await Journey.db.find(
+      session,
+      where: (j) => j.userId.equals(user.id!),
+      orderBy: (j) => j.createdAt.desc(),
+      limit: safeLimit,
+    );
+  }
+
+  /// Returns the check-ins, location pings, and alert events for [journeyId]
+  /// if the caller is the journey owner or an authorized trusted contact.
+  Future<JourneyTimeline> getTimeline(
+    Session session,
+    int journeyId,
+  ) async {
+    final journey = await _requireOwnerOrContact(session, journeyId);
+    final checkIns = await CheckIn.db.find(
+      session,
+      where: (c) => c.journeyId.equals(journeyId),
+      orderBy: (c) => c.deadlineAt.desc(),
+    );
+    final locationPings = await LocationPing.db.find(
+      session,
+      where: (p) => p.journeyId.equals(journeyId),
+      orderBy: (p) => p.recordedAt.desc(),
+    );
+    final alertEvents = await AlertEvent.db.find(
+      session,
+      where: (a) => a.journeyId.equals(journeyId),
+      orderBy: (a) => a.sentAt.desc(),
+    );
+    return JourneyTimeline(
+      journey: journey,
+      checkIns: checkIns,
+      locationPings: locationPings,
+      alertEvents: alertEvents,
+    );
+  }
+
+  Future<Journey> _requireOwnerOrContact(
+    Session session,
+    int journeyId,
+  ) async {
+    final user = await AuthHelper.requireUser(session);
+    final journey = await Journey.db.findById(session, journeyId);
+    if (journey == null) {
+      throw Exception('Journey not found or access denied.');
+    }
+    if (journey.userId == user.id!) {
+      return journey;
+    }
+
+    final userEmail = user.email.trim().toLowerCase();
+    if (userEmail.isNotEmpty) {
+      final links = await JourneyContact.db.find(
+        session,
+        where: (jc) => jc.journeyId.equals(journeyId),
+      );
+      if (links.isNotEmpty) {
+        final contactIds = links.map((l) => l.contactId).toSet();
+        final match = await TrustedContact.db.findFirstRow(
+          session,
+          where: (c) =>
+              c.id.inSet(contactIds) & c.email.equals(userEmail),
+        );
+        if (match != null) {
+          return journey;
+        }
+      }
+    }
+
+    throw Exception('Journey not found or access denied.');
+  }
+
   Future<Journey> _requireOwnedJourney(Session session, int journeyId) async {
     final user = await AuthHelper.requireUser(session);
     final journey = await Journey.db.findById(session, journeyId);
