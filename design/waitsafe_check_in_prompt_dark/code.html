@@ -1,0 +1,143 @@
+<!DOCTYPE html><html lang="en" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WaitSafe — Check-In Prompt (Dark)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'cobalt-blue': '#233ED9',
+        'on-cobalt-blue': '#FFFFFF',
+        'cobalt-tint': '#F0EFFF',
+        'cobalt-deep': '#001B96',
+        'secondary-text': '#636366',
+        'safe-green': '#0A6B3A',
+        'on-safe-green': '#FFFFFF',
+        'safe-tint': '#E8F7EF',
+        'grace-amber': '#B45309',
+        'on-grace-amber': '#FFFFFF',
+        'grace-tint': '#FEF3C7',
+        'alert-red': '#B42318',
+        'on-alert-red': '#FFFFFF',
+        'alert-tint': '#FEE4E2',
+        'light-surface': '#F2F2F7',
+        'light-on-surface': '#111111',
+        'light-surface-container': '#FFFFFF',
+        'light-on-surface-container': '#111111',
+        'light-surface-nested': '#E5E5EA',
+        'light-on-surface-nested': '#111111',
+        'light-surface-muted': '#636366',
+        'light-on-surface-muted': '#FFFFFF',
+        'dark-surface': '#000000',
+        'dark-on-surface': '#FFFFFF',
+        'dark-surface-container': '#1C1C1E',
+        'dark-on-surface-container': '#FFFFFF',
+        'dark-surface-nested': '#2C2C2E',
+        'dark-on-surface-nested': '#FFFFFF',
+        'dark-surface-muted': '#AEAEB2',
+        'dark-on-surface-muted': '#000000',
+      },
+      borderRadius: {
+        'button': '12px',
+        'nested': '14px',
+        'card': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'outer': '20px',
+        'section': '24px',
+        'section-lg': '32px',
+      },
+      fontFamily: {
+        'display': ['"Inter"', 'sans-serif'],
+        'headline': ['"Inter"', 'sans-serif'],
+        'title': ['"Inter"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '46px', letterSpacing: '-0.8px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg': ['34px', { lineHeight: '40px', letterSpacing: '-0.6px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '-0.1px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['15px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+  <main class="min-h-[884px] flex flex-col justify-between p-outer max-w-md mx-auto gap-section" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="pt-gutter-md flex items-center justify-between gap-gutter-md">
+      <span role="status" class="inline-flex items-center gap-gutter-xs bg-grace-amber text-on-grace-amber rounded-full px-gutter-md py-gutter-xs">
+        <span class="w-2 h-2 rounded-full bg-on-grace-amber" aria-hidden="true"></span>
+        <span data-design-text-token="label-sm" class="font-label text-label-sm">CHECK-IN DUE</span>
+      </span>
+      <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text dark:text-dark-surface-muted">North Campus Hostel</span>
+    </header>
+
+    <section class="bg-light-surface-container dark:bg-dark-surface-container rounded-card p-section-lg flex flex-col items-center text-center gap-section">
+      <div class="w-16 h-16 rounded-full bg-cobalt-blue text-on-cobalt-blue flex items-center justify-center">
+        <span class="material-symbols-outlined text-headline-lg-mobile" aria-hidden="true">notifications_active</span>
+      </div>
+
+      <div class="flex flex-col gap-gutter-sm">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-secondary-text dark:text-dark-surface-muted">GRACE PERIOD REMAINING</span>
+        <p data-design-text-token="display-lg-mobile" class="font-display text-display-lg-mobile text-light-on-surface dark:text-dark-on-surface tabular-nums">04:52</p>
+      </div>
+
+      <div class="flex flex-col gap-gutter-xs">
+        <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface dark:text-dark-on-surface">Confirm you are safe</h1>
+        <p data-design-text-token="body-md" class="font-body text-body-md text-secondary-text dark:text-dark-surface-muted max-w-xs text-pretty">
+          If you miss this check-in, your 2 trusted contacts will be alerted with your last known location.
+        </p>
+      </div>
+    </section>
+
+    <footer class="flex flex-col gap-gutter-md pb-gutter-md">
+      <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-cobalt-blue text-on-cobalt-blue rounded-button px-outer py-outer font-label transition-opacity duration-state-change ease-state-change hover:opacity-90 active:scale-95">
+        <span class="material-symbols-outlined text-headline-md" aria-hidden="true">verified_user</span>
+        <span data-design-text-token="title-lg" class="font-title text-title-lg">I&#39;m Safe</span>
+      </button>
+
+      <button data-component-id="button-secondary-dark" data-component-type="button" data-component-variant="secondary" type="button" class="w-full inline-flex items-center justify-center gap-gutter-sm bg-light-surface-nested dark:bg-dark-surface-nested text-light-on-surface-nested dark:text-dark-on-surface-nested rounded-button px-outer py-gutter-md font-label transition-opacity duration-state-change ease-state-change active:scale-95">
+        <span class="material-symbols-outlined text-title-lg" aria-hidden="true">flag</span>
+        <span data-design-text-token="label-lg" class="font-label text-label-lg">I&#39;ve Arrived at Destination</span>
+      </button>
+    </footer>
+  </main>
+
+
+</body></html>
