@@ -9,6 +9,7 @@ import '../client.dart';
 import '../services/location_helper.dart';
 import '../theme/app_theme.dart';
 import 'check_in_prompt_screen.dart';
+import 'route_details_screen.dart';
 
 /// Displays an active journey with check-in, arrive, cancel, emergency,
 /// Alert Triggered (`ALERTED`), and Safe Arrival (`ARRIVED`) states.
@@ -301,6 +302,22 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
                 : () => _runAction(() => client.journey.arrive(_journey.id!)),
           ),
           const SizedBox(height: AppTheme.spaceMd),
+          if (_journey.id != null) ...[
+            OutlinedButton.icon(
+              icon: const Icon(Icons.timeline_rounded),
+              label: const Text('View Route Details'),
+              onPressed: () {
+                HapticFeedback.lightImpact();
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => RouteDetailsScreen(journeyId: _journey.id!),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(height: AppTheme.spaceMd),
+          ],
           OutlinedButton(
             onPressed: _busy
                 ? null

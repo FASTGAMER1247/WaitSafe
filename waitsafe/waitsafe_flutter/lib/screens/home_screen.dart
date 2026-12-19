@@ -8,7 +8,10 @@ import '../theme/app_theme.dart';
 import 'active_journey_screen.dart';
 import 'contact_status_screen.dart';
 import 'contacts_screen.dart';
+import 'live_map_screen.dart';
 import 'new_journey_screen.dart';
+import 'onboarding_screen.dart';
+import 'route_details_screen.dart';
 import 'settings_screen.dart';
 
 /// Main Quiet Luxury hub screen with bottom navigation bar.
@@ -28,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _loading = true;
   bool _demoMode = false;
   bool _sendingEmergency = false;
+  bool _checkedOnboarding = false;
   String? _error;
 
   @override
@@ -56,6 +60,20 @@ class _HomeScreenState extends State<HomeScreen> {
             .where((j) => active == null || j.id != active.id)
             .toList();
       });
+      if (!_checkedOnboarding) {
+        _checkedOnboarding = true;
+        try {
+          final contacts = await client.contact.list();
+          if (contacts.isEmpty && mounted) {
+            await Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const OnboardingScreen()),
+            );
+          }
+        } catch (_) {
+          // Non-fatal: onboarding checklist is also linked in Settings.
+        }
+      }
     } catch (e) {
       if (!mounted) return;
       setState(() => _error = 'Failed to load status: $e');
@@ -142,7 +160,12 @@ class _HomeScreenState extends State<HomeScreen> {
         index: _tabIndex,
         children: [
           _buildHomeTab(context),
-          _buildLiveMapPlaceholder(context),
+          LiveMapScreen(
+            activeJourney: _activeJourney,
+            demoMode: _demoMode,
+            onJourneyChanged: _loadActive,
+            onJourneyStarted: (j) => setState(() => _activeJourney = j),
+          ),
           ContactsScreen(onSignOut: widget.onSignOut),
           SettingsScreen(
             demoMode: _demoMode,
@@ -509,7 +532,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                       context,
                                       MaterialPageRoute(
                                         builder: (_) =>
-                                            ContactStatusScreen(journeyId: j.id!),
+                                            RouteDetailsScreen(journeyId: j.id!),
                                       ),
                                     );
                                   },
@@ -576,106 +599,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
             ),
-    );
-  }
-
-  Widget _buildLiveMapPlaceholder(BuildContext context) {
-    final c = context.wsColors;
-    final text = Theme.of(context).textTheme;
-
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.all(AppTheme.spaceOuter),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('Live Map', style: text.headlineLarge),
-            const SizedBox(height: AppTheme.spaceXs),
-            Text(
-              'Active journey route and last known coordinates.',
-              style: text.bodyMedium,
-            ),
-            const SizedBox(height: AppTheme.spaceSection),
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(AppTheme.spaceSection),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 64,
-                      height: 64,
-                      decoration: BoxDecoration(
-                        color: c.cobaltTint,
-                        borderRadius:
-                            BorderRadius.circular(AppTheme.radiusCard),
-                      ),
-                      child: Icon(
-                        _activeJourney != null
-                            ? Icons.location_on_rounded
-                            : Icons.map_outlined,
-                        color: c.cobalt,
-                        size: 32,
-                      ),
-                    ),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    Text(
-                      _activeJourney != null
-                          ? _activeJourney!.destination
-                          : 'No active journey',
-                      style: text.titleLarge,
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
-                    Text(
-                      _activeJourney != null
-                          ? 'Open your active journey to view live status and send check-ins.'
-                          : 'Start a journey from Home to share periodic check-ins with your contacts.',
-                      textAlign: TextAlign.center,
-                      style: text.bodyMedium,
-                    ),
-                    const SizedBox(height: AppTheme.spaceLg),
-                    if (_activeJourney != null)
-                      ElevatedButton.icon(
-                        icon: const Icon(Icons.navigation_rounded),
-                        label: const Text('Open Active Journey'),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => ActiveJourneyScreen(
-                                initialJourney: _activeJourney!,
-                                onJourneyChanged: _loadActive,
-                              ),
-                            ),
-                          );
-                        },
-                      )
-                    else
-                      ElevatedButton.icon(
-                        icon: const Icon(Icons.play_arrow_rounded),
-                        label: const Text('Start New Journey'),
-                        onPressed: () {
-                          HapticFeedback.lightImpact();
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => NewJourneyScreen(
-                                demoMode: _demoMode,
-                                onJourneyStarted: (j) {
-                                  setState(() => _activeJourney = j);
-                                },
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
     );
   }
 }

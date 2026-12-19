@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/app_theme.dart';
+import 'admin_console_screen.dart';
+import 'onboarding_screen.dart';
 
 /// Profile & Settings screen with demo mode toggle, safety disclaimer, and sign-out.
 class SettingsScreen extends StatelessWidget {
@@ -93,6 +95,59 @@ class SettingsScreen extends StatelessWidget {
                 HapticFeedback.lightImpact();
                 onDemoModeChanged(v);
               },
+            ),
+          ),
+          const SizedBox(height: AppTheme.spaceSection),
+
+          // Setup & Diagnostics
+          Text('Setup & Diagnostics', style: text.labelSmall),
+          const SizedBox(height: AppTheme.spaceSm),
+          Card(
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(Icons.checklist_rounded, color: c.cobalt),
+                  title: Text('Setup Checklist', style: text.titleMedium),
+                  subtitle: Text(
+                    'Location permission, contacts, and safety notice',
+                    style: text.bodyMedium,
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: c.textSecondary,
+                  ),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const OnboardingScreen(),
+                      ),
+                    );
+                  },
+                ),
+                ListTile(
+                  leading: Icon(Icons.monitor_heart_outlined, color: c.cobalt),
+                  title: Text('System Status', style: text.titleMedium),
+                  subtitle: Text(
+                    'Live server ping, Plan B scheduler, and journey counts',
+                    style: text.bodyMedium,
+                  ),
+                  trailing: Icon(
+                    Icons.chevron_right_rounded,
+                    color: c.textSecondary,
+                  ),
+                  onTap: () {
+                    HapticFeedback.lightImpact();
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (_) => const AdminConsoleScreen(),
+                      ),
+                    );
+                  },
+                ),
+              ],
             ),
           ),
           const SizedBox(height: AppTheme.spaceSection),
