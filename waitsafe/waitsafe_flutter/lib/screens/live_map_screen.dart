@@ -1,17 +1,21 @@
+import 'dart:async';
+
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:latlong2/latlong.dart';
 import 'package:waitsafe_client/waitsafe_client.dart';
 
 import '../client.dart';
 import '../services/location_helper.dart';
 import '../theme/app_theme.dart';
+import '../widgets/live_journey_map.dart';
 import 'active_journey_screen.dart';
 import 'new_journey_screen.dart';
 import 'route_details_screen.dart';
 
-/// Quiet Luxury coordinate-based Live Map tab (no heavy map SDK / API keys).
+/// Quiet Luxury interactive OpenStreetMap Live Map tab (sender side).
 class LiveMapScreen extends StatefulWidget {
   const LiveMapScreen({
     super.key,
@@ -33,33 +37,58 @@ class LiveMapScreen extends StatefulWidget {
 class _LiveMapScreenState extends State<LiveMapScreen> {
   Position? _position;
   DateTime? _lastPingAt;
+  List<LocationPing> _pings = [];
+  Timer? _liveTimer;
   bool _refreshing = false;
 
   @override
   void initState() {
     super.initState();
     _refreshLocation();
+    _liveTimer = Timer.periodic(
+      const Duration(seconds: 12),
+      (_) => _refreshLocation(silent: true),
+    );
   }
 
-  Future<void> _refreshLocation() async {
+  @override
+  void dispose() {
+    _liveTimer?.cancel();
+    super.dispose();
+  }
+
+  Future<void> _refreshLocation({bool silent = false}) async {
     if (_refreshing) return;
-    setState(() => _refreshing = true);
+    if (!silent && mounted) setState(() => _refreshing = true);
     final pos = await LocationHelper.tryGetCurrentPosition();
-    if (pos != null && widget.activeJourney?.id != null) {
+    final journeyId = widget.activeJourney?.id;
+    if (pos != null && journeyId != null) {
       try {
         await client.location.ping(
           pos.latitude,
           pos.longitude,
           accuracyMeters: pos.accuracy,
-          journeyId: widget.activeJourney!.id,
+          journeyId: journeyId,
         );
       } catch (_) {
-        // Non-fatal: still show local coordinates.
+        // Non-fatal: still display local coordinates.
       }
     }
+
+    List<LocationPing> updatedPings = _pings;
+    if (journeyId != null) {
+      try {
+        final tl = await client.journey.getTimeline(journeyId);
+        updatedPings = tl.locationPings;
+      } catch (_) {
+        // Non-fatal: keep previous trail if timeline fetch fails.
+      }
+    }
+
     if (!mounted) return;
     setState(() {
-      _position = pos;
+      _position = pos ?? _position;
+      _pings = updatedPings;
       if (pos != null) _lastPingAt = DateTime.now().toUtc();
       _refreshing = false;
     });
@@ -73,6 +102,17 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
     );
   }
 
+  Color _stateColor(BuildContext context, Journey? j) {
+    final c = context.wsColors;
+    if (j == null) return c.cobalt;
+    return switch (j.state) {
+      JourneyState.ARRIVED => c.safe,
+      JourneyState.GRACE || JourneyState.CHECKIN_DUE => c.grace,
+      JourneyState.ALERTED => c.alert,
+      _ => c.cobalt,
+    };
+  }
+
   @override
   Widget build(BuildContext context) {
     final c = context.wsColors;
@@ -82,7 +122,9 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
 
     final mapUrl = pos != null
         ? 'https://maps.google.com/?q=${pos.latitude},${pos.longitude}'
-        : null;
+        : (_pings.isNotEmpty
+            ? 'https://maps.google.com/?q=${_pings.first.lat},${_pings.first.lng}'
+            : null);
 
     return SafeArea(
       child: ListView(
@@ -112,12 +154,23 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
           ),
           const SizedBox(height: AppTheme.spaceXs),
           Text(
-            'Active journey route and foreground GPS coordinates.',
+            'Live OpenStreetMap trail · updates every 12s while open.',
             style: text.bodyMedium,
           ),
-          const SizedBox(height: AppTheme.spaceSection),
+          const SizedBox(height: AppTheme.spaceLg),
 
-          // Styled Route Preview Card (no heavy map SDK)
+          // Interactive OpenStreetMap
+          LiveJourneyMap(
+            pings: _pings,
+            fallbackPoint:
+                pos != null ? LatLng(pos.latitude, pos.longitude) : null,
+            fallbackAccuracyMeters: pos?.accuracy,
+            accentColor: _stateColor(context, j),
+            height: 300,
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+
+          // Journey status / CTA Card
           Card(
             color: c.cobaltTint,
             child: Padding(
@@ -125,42 +178,39 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
-                          color: j != null ? c.cobalt : c.surfaceNested,
-                          borderRadius:
-                              BorderRadius.circular(AppTheme.radiusPill),
-                        ),
-                        child: Text(
-                          j != null
-                              ? 'ACTIVE · #${j.id ?? '-'}'
-                              : 'NO ACTIVE JOURNEY',
-                          style: text.labelSmall?.copyWith(
-                            color: j != null ? Colors.white : c.textSecondary,
-                          ),
-                        ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: j != null ? c.cobalt : c.surfaceNested,
+                      borderRadius: BorderRadius.circular(AppTheme.radiusPill),
+                    ),
+                    child: Text(
+                      j != null
+                          ? 'ACTIVE · #${j.id ?? '-'}'
+                          : 'NO ACTIVE JOURNEY',
+                      style: text.labelSmall?.copyWith(
+                        color: j != null ? Colors.white : c.textSecondary,
                       ),
-                    ],
+                    ),
                   ),
                   const SizedBox(height: AppTheme.spaceMd),
                   Text(
                     j != null ? j.destination : 'Ready when you are',
-                    style: text.headlineLarge?.copyWith(
+                    style: text.headlineMedium?.copyWith(
                       color: j != null ? c.cobaltDeep : c.textPrimary,
                     ),
                   ),
-                  const SizedBox(height: AppTheme.spaceSm),
+                  const SizedBox(height: AppTheme.spaceXs),
                   Text(
                     j != null
-                        ? 'State: ${j.state.name.toUpperCase()} · Periodic server check active.'
-                        : 'Start a journey to share foreground GPS pings with your trusted contacts.',
-                    style: text.bodyMedium,
+                        ? '${_pings.length} pings recorded · ${j.state.name.toUpperCase()}'
+                        : 'Start a journey to broadcast live GPS breadcrumbs to your contacts.',
+                    style: AppTheme.tabular(
+                      text.bodyMedium ?? const TextStyle(),
+                    ),
                   ),
                   const SizedBox(height: AppTheme.spaceLg),
                   if (j != null)
@@ -226,7 +276,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
           ),
           const SizedBox(height: AppTheme.spaceLg),
 
-          // Live Coordinates Card
+          // Telemetry & Share Link Card
           Card(
             child: Padding(
               padding: const EdgeInsets.all(AppTheme.spaceOuter),
@@ -241,23 +291,24 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         size: 20,
                       ),
                       const SizedBox(width: AppTheme.spaceSm),
-                      Text('Current Coordinates', style: text.titleMedium),
+                      Text('Location Telemetry', style: text.titleMedium),
                     ],
                   ),
-                  const SizedBox(height: AppTheme.spaceMd),
-                  if (pos != null) ...[
-                    SelectableText(
-                      '${pos.latitude.toStringAsFixed(5)}, ${pos.longitude.toStringAsFixed(5)}',
-                      style: text.displayLarge?.copyWith(fontSize: 26),
-                    ),
-                    const SizedBox(height: AppTheme.spaceSm),
+                  const SizedBox(height: AppTheme.spaceSm),
+                  if (pos != null)
                     Text(
                       'Accuracy: ±${pos.accuracy.toStringAsFixed(0)}m'
                       '${_lastPingAt != null ? ' · Updated ${_lastPingAt!.hour.toString().padLeft(2, '0')}:${_lastPingAt!.minute.toString().padLeft(2, '0')}:${_lastPingAt!.second.toString().padLeft(2, '0')} UTC' : ''}',
                       style: AppTheme.tabular(
                         text.bodyMedium ?? const TextStyle(),
                       ),
+                    )
+                  else
+                    Text(
+                      'Foreground GPS unavailable or permission denied.',
+                      style: text.bodyMedium,
                     ),
+                  if (mapUrl != null) ...[
                     const SizedBox(height: AppTheme.spaceMd),
                     Container(
                       padding: const EdgeInsets.all(AppTheme.spaceMd),
@@ -270,7 +321,7 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         children: [
                           Expanded(
                             child: SelectableText(
-                              mapUrl!,
+                              mapUrl,
                               style: text.bodyMedium?.copyWith(color: c.cobalt),
                             ),
                           ),
@@ -286,19 +337,14 @@ class _LiveMapScreenState extends State<LiveMapScreen> {
                         ],
                       ),
                     ),
-                  ] else
-                    Text(
-                      'Location unavailable or permission not granted. '
-                      'Tap Refresh Location to retry.',
-                      style: text.bodyMedium,
-                    ),
+                  ],
                   const SizedBox(height: AppTheme.spaceMd),
                   OutlinedButton.icon(
                     icon: const Icon(Icons.refresh_rounded),
                     label: Text(
                       _refreshing ? 'Refreshing…' : 'Refresh Location',
                     ),
-                    onPressed: _refreshing ? null : _refreshLocation,
+                    onPressed: _refreshing ? null : () => _refreshLocation(),
                   ),
                 ],
               ),

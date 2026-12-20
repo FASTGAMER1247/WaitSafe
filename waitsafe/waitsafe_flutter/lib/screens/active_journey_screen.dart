@@ -8,6 +8,7 @@ import 'package:waitsafe_client/waitsafe_client.dart';
 import '../client.dart';
 import '../services/location_helper.dart';
 import '../theme/app_theme.dart';
+import '../widgets/live_journey_map.dart';
 import 'check_in_prompt_screen.dart';
 import 'route_details_screen.dart';
 
@@ -30,6 +31,7 @@ class ActiveJourneyScreen extends StatefulWidget {
 class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
   late Journey _journey;
   JourneyTimeline? _timeline;
+  List<LocationPing> _pings = [];
   Timer? _pingTimer;
   Timer? _tickTimer;
   bool _busy = false;
@@ -39,14 +41,14 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
   void initState() {
     super.initState();
     _journey = widget.initialJourney;
-    if (_journey.state == JourneyState.ALERTED ||
-        _journey.state == JourneyState.ARRIVED) {
-      _loadTimeline();
-    }
+    _loadTimeline();
     LocationHelper.tryPingServer(journeyId: _journey.id);
     _pingTimer = Timer.periodic(
-      const Duration(seconds: 30),
-      (_) => LocationHelper.tryPingServer(journeyId: _journey.id),
+      const Duration(seconds: 12),
+      (_) async {
+        await LocationHelper.tryPingServer(journeyId: _journey.id);
+        await _loadTimeline();
+      },
     );
     _tickTimer = Timer.periodic(
       const Duration(seconds: 1),
@@ -69,7 +71,10 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
     try {
       final tl = await client.journey.getTimeline(id);
       if (!mounted) return;
-      setState(() => _timeline = tl);
+      setState(() {
+        _timeline = tl;
+        _pings = tl.locationPings;
+      });
     } catch (_) {
       // Non-fatal: summary counts are optional if backend is unreachable.
     }
@@ -241,6 +246,14 @@ class _ActiveJourneyScreenState extends State<ActiveJourneyScreen> {
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: AppTheme.spaceLg),
+
+          // Live breadcrumb map
+          LiveJourneyMap(
+            pings: _pings,
+            accentColor: c.cobalt,
+            height: 220,
           ),
           const SizedBox(height: AppTheme.spaceLg),
 

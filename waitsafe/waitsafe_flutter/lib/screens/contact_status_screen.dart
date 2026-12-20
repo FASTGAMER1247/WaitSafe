@@ -7,8 +7,10 @@ import 'package:waitsafe_client/waitsafe_client.dart';
 
 import '../client.dart';
 import '../theme/app_theme.dart';
+import '../widgets/live_journey_map.dart';
 
-/// Live contact status view streaming updates from `StatusEndpoint.watch` (F4).
+/// Live contact status view streaming updates from `StatusEndpoint.watch` (F4)
+/// with an interactive OpenStreetMap trail refreshed every 12s while open.
 class ContactStatusScreen extends StatefulWidget {
   const ContactStatusScreen({super.key, required this.journeyId});
 
@@ -20,28 +22,52 @@ class ContactStatusScreen extends StatefulWidget {
 
 class _ContactStatusScreenState extends State<ContactStatusScreen> {
   LocationPing? _latestPing;
+  List<LocationPing> _pings = [];
   Timer? _tickTimer;
+  Timer? _pollTimer;
 
   @override
   void initState() {
     super.initState();
-    _loadLatestLocation();
+    _refreshTrail();
     _tickTimer = Timer.periodic(const Duration(seconds: 1), (_) {
       if (mounted) setState(() {});
+    });
+    _pollTimer = Timer.periodic(const Duration(seconds: 12), (_) {
+      _refreshTrail();
     });
   }
 
   @override
   void dispose() {
     _tickTimer?.cancel();
+    _pollTimer?.cancel();
     super.dispose();
   }
 
-  Future<void> _loadLatestLocation() async {
+  Future<void> _refreshTrail() async {
+    try {
+      final tl = await client.journey.getTimeline(widget.journeyId);
+      if (!mounted) return;
+      setState(() {
+        _pings = tl.locationPings;
+        _latestPing = tl.locationPings.isNotEmpty
+            ? tl.locationPings.first
+            : _latestPing;
+      });
+      return;
+    } catch (_) {
+      // Fall back to single latest location ping if timeline fails.
+    }
     try {
       final ping = await client.status.getLatestLocation(widget.journeyId);
       if (!mounted) return;
-      setState(() => _latestPing = ping);
+      setState(() {
+        _latestPing = ping;
+        if (ping != null && _pings.isEmpty) {
+          _pings = [ping];
+        }
+      });
     } catch (_) {
       // Non-fatal: status stream still displays journey state.
     }
@@ -62,7 +88,19 @@ class _ContactStatusScreenState extends State<ContactStatusScreen> {
     final text = Theme.of(context).textTheme;
 
     return Scaffold(
-      appBar: AppBar(title: Text('Journey #${widget.journeyId}')),
+      appBar: AppBar(
+        title: Text('Journey #${widget.journeyId}'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh_rounded),
+            tooltip: 'Refresh trail',
+            onPressed: () {
+              HapticFeedback.lightImpact();
+              _refreshTrail();
+            },
+          ),
+        ],
+      ),
       body: StreamBuilder<Journey>(
         stream: client.status.watch(widget.journeyId),
         builder: (context, snapshot) {
@@ -155,6 +193,14 @@ class _ContactStatusScreenState extends State<ContactStatusScreen> {
                 const SizedBox(height: AppTheme.spaceMd),
               ],
 
+              // Interactive OpenStreetMap live breadcrumb trail
+              LiveJourneyMap(
+                pings: _pings,
+                accentColor: badgeColor,
+                height: 290,
+              ),
+              const SizedBox(height: AppTheme.spaceLg),
+
               // Destination & Countdown Card
               Card(
                 color: badgeBg,
@@ -177,7 +223,8 @@ class _ContactStatusScreenState extends State<ContactStatusScreen> {
                         const SizedBox(height: AppTheme.spaceSm),
                       ],
                       Text(
-                        'Last updated: ${journey.updatedAt.toUtc().toIso8601String()}',
+                        '${_pings.length} pings · Last updated: '
+                        '${journey.updatedAt.toUtc().toIso8601String()}',
                         style: AppTheme.tabular(
                           text.bodyMedium ?? const TextStyle(),
                         ),
@@ -208,14 +255,6 @@ class _ContactStatusScreenState extends State<ContactStatusScreen> {
                               'Last Known Location',
                               style: text.titleMedium,
                             ),
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.refresh_rounded, size: 20),
-                            tooltip: 'Refresh location',
-                            onPressed: () {
-                              HapticFeedback.lightImpact();
-                              _loadLatestLocation();
-                            },
                           ),
                         ],
                       ),
